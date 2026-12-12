@@ -1,0 +1,308 @@
+[
+ {
+  "name": "court_states",
+  "about": "Time to close a case, by state. Cases filed 2010-2018 in district courts.",
+  "rows": 32,
+  "columns": [
+   {
+    "name": "state",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "cases",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "closed",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "median_days",
+    "type": "INTEGER",
+    "note": "Median days to close, counting cases still open (Kaplan-Meier)"
+   },
+   {
+    "name": "closed_only_median_days",
+    "type": "INTEGER",
+    "note": "Median days to close among closed cases only (understates delay)"
+   },
+   {
+    "name": "open_after_5y",
+    "type": "DOUBLE",
+    "note": "Share of cases still open five years after filing"
+   }
+  ]
+ },
+ {
+  "name": "court_case_types",
+  "about": "Time to close a case, by kind of case.",
+  "rows": 12,
+  "columns": [
+   {
+    "name": "case_type",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "cases",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "closed",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "median_days",
+    "type": "INTEGER",
+    "note": "Median days to close, counting cases still open (Kaplan-Meier)"
+   },
+   {
+    "name": "closed_only_median_days",
+    "type": "INTEGER",
+    "note": "Median days to close among closed cases only (understates delay)"
+   },
+   {
+    "name": "open_after_5y",
+    "type": "DOUBLE",
+    "note": "Share of cases still open five years after filing"
+   }
+  ]
+ },
+ {
+  "name": "court_districts",
+  "about": "One row per district: volume, clearance and time to close.",
+  "rows": 592,
+  "columns": [
+   {
+    "name": "district",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "state",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "cases",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "open_end_2018",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "clearance_rate",
+    "type": "DOUBLE",
+    "note": "Cases closed / cases filed, 2016-18"
+   },
+   {
+    "name": "median_days",
+    "type": "INTEGER",
+    "note": "Median days to close, counting cases still open (Kaplan-Meier)"
+   },
+   {
+    "name": "open_after_3y",
+    "type": "DOUBLE",
+    "note": "Share of cases still open three years after filing"
+   },
+   {
+    "name": "flagged",
+    "type": "BOOLEAN",
+    "note": "Too few cases, or closures not recorded: left out of district comparisons"
+   }
+  ]
+ },
+ {
+  "name": "court_stages",
+  "about": "Where the 2.13 crore cases that never closed were last listed.",
+  "rows": 11,
+  "columns": [
+   {
+    "name": "stage",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "stage_order",
+    "type": "INTEGER",
+    "note": ""
+   },
+   {
+    "name": "stuck_cases",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "share",
+    "type": "DOUBLE",
+    "note": ""
+   },
+   {
+    "name": "median_age_days",
+    "type": "INTEGER",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "name": "court_backlog",
+  "about": "2026 pending cases (NJDG) against 2016-18 disposal rates, by state.",
+  "rows": 31,
+  "columns": [
+   {
+    "name": "state",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "pending_2026",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "filed_per_year",
+    "type": "DOUBLE",
+    "note": ""
+   },
+   {
+    "name": "closed_per_year",
+    "type": "DOUBLE",
+    "note": ""
+   },
+   {
+    "name": "clearance_rate",
+    "type": "DOUBLE",
+    "note": "Cases closed / cases filed, 2016-18"
+   },
+   {
+    "name": "years_of_disposals",
+    "type": "DOUBLE",
+    "note": "2026 backlog divided by yearly disposals: years to clear if filings stopped"
+   }
+  ]
+ },
+ {
+  "name": "heat_stations",
+  "about": "Warming rate at the 31 long-record weather stations, 1982 onwards.",
+  "rows": 31,
+  "columns": [
+   {
+    "name": "station",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "state",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "setting",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "lat",
+    "type": "DOUBLE",
+    "note": ""
+   },
+   {
+    "name": "lon",
+    "type": "DOUBLE",
+    "note": ""
+   },
+   {
+    "name": "first_year",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "last_year",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "warming_c_per_decade",
+    "type": "DOUBLE",
+    "note": "Trend in monthly mean temperature, \u00b0C per decade"
+   },
+   {
+    "name": "day_c_per_decade",
+    "type": "DOUBLE",
+    "note": "Trend in daily maximum, \u00b0C per decade"
+   },
+   {
+    "name": "night_c_per_decade",
+    "type": "DOUBLE",
+    "note": "Trend in daily minimum, \u00b0C per decade"
+   },
+   {
+    "name": "repeat_group",
+    "type": "VARCHAR",
+    "note": "clean / jumped (repeats from Dec 2010) / early (from about 1990) / other"
+   }
+  ]
+ },
+ {
+  "name": "heat_repeats_by_year",
+  "about": "Share of days whose maximum repeats the day before, all stations.",
+  "rows": 43,
+  "columns": [
+   {
+    "name": "year",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "stations",
+    "type": "BIGINT",
+    "note": ""
+   },
+   {
+    "name": "repeat_pct",
+    "type": "DOUBLE",
+    "note": "Percent of days whose maximum equals the previous day's"
+   }
+  ]
+ },
+ {
+  "name": "supply_shipping_modes",
+  "about": "DataCo order items by shipping mode: promise, delivery and late rate.",
+  "rows": 4,
+  "columns": [
+   {
+    "name": "shipping_mode",
+    "type": "VARCHAR",
+    "note": ""
+   },
+   {
+    "name": "items",
+    "type": "INTEGER",
+    "note": ""
+   },
+   {
+    "name": "promised_days",
+    "type": "INTEGER",
+    "note": ""
+   },
+   {
+    "name": "avg_actual_days",
+    "type": "DOUBLE",
+    "note": ""
+   },
+   {
+    "name": "late_rate",
+    "type": "DOUBLE",
+    "note": "Share of valid items delivered after the scheduled date"
+   }
+  ]
+ }
+]

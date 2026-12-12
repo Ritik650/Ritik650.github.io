@@ -1,0 +1,160 @@
+---
+import StageHead from "./StageHead.astro";
+import Icon from "./Icon.astro";
+import Playground from "./react/Playground";
+import tables from "../data/tables.json";
+import { presets } from "../data/queries";
+import { site } from "../data/site";
+---
+
+<section id="serve" data-stage-section="serve" class="wrap scroll-mt-20 pt-28 sm:pt-36">
+  <StageHead
+    n="04"
+    stage="Serve"
+    file="endpoint: playground.sql"
+    title="Query the outputs yourself"
+    lede="DuckDB, running in this tab, on the tables behind the court, heat and supply-chain findings. Pick a question or write your own SQL; the result comes back as a table and, where it fits, a chart."
+  />
+
+  <div id="playground" class="mt-10 scroll-mt-24" data-reveal>
+    <Playground client:visible tables={tables} presets={presets} />
+    <p class="mono mt-3 text-xs text-faint">
+      Tables are copies of each repo's published outputs at a fixed commit, built by <code>scripts/build_data.py</code>.
+      Nothing you type leaves your browser.
+    </p>
+  </div>
+
+  <div id="contact" class="mt-28 grid scroll-mt-24 gap-10 lg:grid-cols-[1fr_1.1fr]">
+    <div data-reveal>
+      <p class="eyebrow">POST /contact</p>
+      <h3 class="mt-2 text-3xl font-semibold sm:text-4xl">Send a request</h3>
+      <p class="mt-4 max-w-md text-muted">
+        A role, a dataset that needs a second look, or a question about one of the runs. I read everything that comes in.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        {
+          site.resumeUrl ? (
+            <a class="btn btn-primary" href={site.resumeUrl} download>
+              <Icon name="download" size={17} /> Download résumé (PDF)
+            </a>
+          ) : (
+            <span class="btn" aria-disabled="true" title="The résumé PDF is not published yet">
+              <Icon name="download" size={17} /> Résumé PDF · coming soon
+            </span>
+          )
+        }
+        <a class="btn" href={site.github} target="_blank" rel="noopener">
+          <Icon name="github" size={17} /> GitHub
+        </a>
+      </div>
+    </div>
+
+    <form class="panel contact-form p-5 sm:p-6" data-contact data-endpoint={site.contactEndpoint} novalidate data-reveal>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="field">
+          <span>Name</span>
+          <input name="name" autocomplete="name" required maxlength="120" />
+        </label>
+        <label class="field">
+          <span>Your email</span>
+          <input name="email" type="email" autocomplete="email" required maxlength="200" />
+        </label>
+      </div>
+      <label class="field mt-4">
+        <span>Message</span>
+        <textarea name="message" rows="5" required maxlength="4000"></textarea>
+      </label>
+      <label class="hp" aria-hidden="true">
+        Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off" />
+      </label>
+      <div class="mt-5 flex flex-wrap items-center gap-4">
+        <button type="submit" class="btn btn-primary">Send <Icon name="arrow-right" size={17} /></button>
+        <p class="mono text-xs text-muted" data-form-status role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  // Contact form: posts JSON to the configured endpoint. With no endpoint set, it says so plainly.
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector<HTMLFormElement>("[data-contact]");
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = "1";
+    const status = form.querySelector<HTMLElement>("[data-form-status]")!;
+    const say = (text: string, tone: "ok" | "err" | "info" = "info") => {
+      status.textContent = text;
+      status.style.color = tone === "ok" ? "var(--accent)" : tone === "err" ? "var(--danger)" : "var(--muted)";
+    };
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      if ((data.get("_gotcha") as string)?.length) return;
+      const name = String(data.get("name") ?? "").trim();
+      const email = String(data.get("email") ?? "").trim();
+      const message = String(data.get("message") ?? "").trim();
+      if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        say("400 · please add a name, a valid email and a message.", "err");
+        const firstBad = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[required], textarea[required]")].find(
+          (el) => !el.value.trim() || (el.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())),
+        );
+        firstBad?.focus();
+        return;
+      }
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        say("503 · this form is not connected yet. Please reach me through GitHub for now.", "err");
+        return;
+      }
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+      button.disabled = true;
+      say("sending…");
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ name, email, message }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        say("200 · sent. Thank you, I'll reply soon.", "ok");
+      } catch (e) {
+        say(`${e instanceof Error ? e.message : "error"} · that didn't go through. Please try again later.`, "err");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    border-radius: 0.625rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 0.7rem 0.85rem;
+    font-size: 0.9375rem;
+    color: var(--fg);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,183 @@
+---
+import Icon from "./Icon.astro";
+import type { Run } from "../data/projects";
+
+interface Props {
+  run: Run;
+}
+const { run } = Astro.props;
+const stageNames = { ingest: "Ingest", transform: "Transform", model: "Model", serve: "Serve" } as const;
+const long = run.counter.value.toLocaleString("en-US");
+---
+
+<article class="run-card panel relative overflow-hidden" data-run-card aria-labelledby={`run-${run.slug}`}>
+  <header class="mono flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-5 py-3 text-xs sm:px-7">
+    <span class="flex items-center gap-2 text-faint">
+      <span class="status-dot" aria-hidden="true"></span>
+      run #{run.run}
+    </span>
+    <span class="text-muted">{run.repo}</span>
+    <span class="chip status-chip ml-auto"><Icon name="check" size={13} /> <span class="st-ok">succeeded</span><span class="st-run" aria-hidden="true">running</span></span>
+  </header>
+
+  <div class="grid gap-8 px-5 pt-7 pb-6 sm:px-7 lg:grid-cols-[1.4fr_1fr]">
+    <div>
+      <h3 id={`run-${run.slug}`} class="text-2xl font-semibold sm:text-3xl" transition:name={`title-${run.slug}`}>
+        <a href={`/work/${run.slug}/`} class="hover:text-accent">{run.title}</a>
+      </h3>
+      <p class="mt-2 text-muted">{run.question}</p>
+      <p class="mt-5 border-l-2 border-amber/70 pl-4 text-[0.95rem] leading-relaxed">{run.headline}</p>
+    </div>
+    <div class="flex flex-col justify-between gap-4 lg:items-end lg:text-right">
+      <p transition:name={`count-${run.slug}`}>
+        <span
+          class="block font-display text-6xl font-semibold tracking-tight text-accent tabular-nums sm:text-7xl"
+          data-counter={run.counter.value}
+          aria-hidden="true">{run.counter.display}</span
+        >
+        <span class="sr-only">{long} {run.counter.label}</span>
+        <span class="mono mt-1 block text-xs text-muted" aria-hidden="true">{long} {run.counter.label}</span>
+      </p>
+    </div>
+  </div>
+
+  <ol class="pipeline relative grid gap-0 px-5 pb-7 sm:px-7 md:grid-cols-4 md:gap-4" aria-label="Pipeline stages">
+    <span class="rail" aria-hidden="true"><span class="rail-fill"></span></span>
+    {
+      run.stages.map((s, i) => (
+        <li class="node relative pl-9 pb-5 md:pt-9 md:pb-0 md:pl-0" data-node>
+          <span class="node-dot mono" aria-hidden="true">{i + 1}</span>
+          <p class="mono text-[0.6875rem] tracking-[0.16em] text-faint uppercase">{stageNames[s.id]}</p>
+          <p class="mt-1 font-medium text-fg">{s.title}</p>
+          <p class="mt-1 text-sm leading-snug text-muted">{s.detail}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <footer class="flex flex-col gap-4 border-t border-line px-5 py-4 sm:px-7 md:flex-row md:items-center md:justify-between">
+    <ul class="flex flex-wrap gap-1.5" aria-label="Stack">
+      {run.stack.map((t) => <li class="chip">{t}</li>)}
+    </ul>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-primary !min-h-10 !py-2 text-sm" href={`/work/${run.slug}/`}>
+        Run log <Icon name="arrow-right" size={16} />
+      </a>
+      {
+        run.live && (
+          <a class="btn !min-h-10 !py-2 text-sm" href={run.live} target="_blank" rel="noopener">
+            Live <Icon name="arrow-up-right" size={15} />
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        )
+      }
+      <a class="btn !min-h-10 !py-2 text-sm" href={`https://github.com/Ritik650/${run.repo}`} target="_blank" rel="noopener">
+        <Icon name="github" size={15} /> Repo<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </footer>
+</article>
+
+<style>
+  .run-card {
+    --p: 1;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .status-chip {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+  .rail {
+    position: absolute;
+    left: calc(1.25rem + 11px);
+    top: 0.25rem;
+    bottom: 2.5rem;
+    width: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .rail-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--accent), var(--amber));
+    transform-origin: top;
+    transform: scaleY(var(--p));
+  }
+  @media (min-width: 640px) {
+    .rail {
+      left: calc(1.75rem + 11px);
+    }
+  }
+  @media (min-width: 768px) {
+    .rail {
+      left: 1.75rem;
+      right: 1.75rem;
+      top: 11px;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+    .rail-fill {
+      background: linear-gradient(90deg, var(--accent), var(--amber));
+      transform-origin: left;
+      transform: scaleX(var(--p));
+    }
+  }
+  .node-dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    border: 1.5px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    transition:
+      background-color 0.35s,
+      border-color 0.35s,
+      color 0.35s,
+      box-shadow 0.35s;
+  }
+  .node > p {
+    transition: opacity 0.4s;
+  }
+  /* Armed by JS: stages start dark and light as the card scrolls through. */
+  .run-card:global(.is-armed) {
+    --p: 0;
+  }
+  .run-card:global(.is-armed) .node:not(:global(.is-lit)) .node-dot {
+    background: var(--bg-2);
+    border-color: var(--line-2);
+    color: var(--faint);
+  }
+  .run-card:global(.is-armed) .node:not(:global(.is-lit)) > p {
+    opacity: 0.45;
+  }
+  .run-card:global(.is-armed) .node:global(.is-lit) .node-dot {
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+  .st-run {
+    display: none;
+  }
+  .run-card:global(.is-armed):not(:global(.is-done)) .st-run {
+    display: inline;
+  }
+  .run-card:global(.is-armed):not(:global(.is-done)) .st-ok {
+    display: none;
+  }
+  .run-card:global(.is-armed):not(:global(.is-done)) .status-chip {
+    color: var(--amber);
+    border-color: color-mix(in oklab, var(--amber) 45%, transparent);
+  }
+</style>

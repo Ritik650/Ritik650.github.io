@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Skills from "../components/Skills.astro";
+import StageHead from "../components/StageHead.astro";
+import RunCard from "../components/RunCard.astro";
+import MoreRuns from "../components/MoreRuns.astro";
+import CaseStudy from "../components/CaseStudy.astro";
+import Hackathons from "../components/Hackathons.astro";
+import Serve from "../components/Serve.astro";
+import { runs } from "../data/projects";
+---
+
+<Base>
+  <Hero />
+  <About />
+  <Skills />
+
+  <section id="model" data-stage-section="model" class="wrap scroll-mt-20 pt-28 sm:pt-36">
+    <StageHead
+      n="03"
+      stage="Model"
+      file="runs: 3 succeeded"
+      title="Projects, as pipeline runs"
+      lede="Three end-to-end projects, each from raw public files to a published answer. Every stage below is in the repository, with tests."
+    />
+    <div class="mt-12 space-y-8">
+      {runs.map((run) => <RunCard run={run} />)}
+    </div>
+    <MoreRuns />
+    <CaseStudy />
+    <Hackathons />
+  </section>
+
+  <Serve />
+</Base>

@@ -1,0 +1,66 @@
+---
+// A static line chart, drawn at build time. Colours come from the theme via CSS classes.
+import { scaleLinear } from "d3-scale";
+import { line, curveStepAfter, curveMonotoneX } from "d3-shape";
+
+interface Props {
+  points: [number, number][];
+  xDomain: [number, number];
+  yDomain: [number, number];
+  xTicks: { v: number; label: string }[];
+  yTicks: { v: number; label: string }[];
+  yLabel: string;
+  step?: boolean;
+  marks?: { x: number; y: number; label: string; sub?: string; tone?: "accent" | "amber"; anchor?: "start" | "end" }[];
+  title: string;
+  desc: string;
+}
+const { points, xDomain, yDomain, xTicks, yTicks, yLabel, step = false, marks = [], title, desc } = Astro.props;
+const W = 640;
+const H = 340;
+const m = { l: 48, r: 20, t: 30, b: 34 };
+const x = scaleLinear().domain(xDomain).range([m.l, W - m.r]);
+const y = scaleLinear().domain(yDomain).range([H - m.b, m.t]);
+const d = line<[number, number]>()
+  .x((p) => x(p[0]))
+  .y((p) => y(p[1]))
+  .curve(step ? curveStepAfter : curveMonotoneX)
+  .digits(1)(points);
+const id = `lc-${[...title].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7).toString(36)}`;
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} class="chart block h-auto w-full" role="img" aria-labelledby={`${id}-t ${id}-d`}>
+  <title id={`${id}-t`}>{title}</title>
+  <desc id={`${id}-d`}>{desc}</desc>
+  <text x={m.l - 40} y={16}>{yLabel}</text>
+  {
+    yTicks.map((t) => (
+      <g>
+        <line class="gridline" x1={m.l} x2={W - m.r} y1={y(t.v)} y2={y(t.v)} />
+        <text x={m.l - 8} y={y(t.v) + 4} text-anchor="end">{t.label}</text>
+      </g>
+    ))
+  }
+  {
+    xTicks.map((t) => (
+      <text x={x(t.v)} y={H - m.b + 20} text-anchor="middle">{t.label}</text>
+    ))
+  }
+  <line x1={m.l} x2={W - m.r} y1={H - m.b} y2={H - m.b} style="stroke: var(--line-2)"></line>
+  <path d={d} fill="none" class="accent" stroke-width="2.5"></path>
+  {
+    marks.map((k) => (
+      <g>
+        <circle cx={x(k.x)} cy={y(k.y)} r="5" class={k.tone === "amber" ? "fill-amber" : "fill-accent"} />
+        <text x={x(k.x) + (k.anchor === "end" ? -10 : 10)} y={y(k.y) - (k.sub ? 26 : 10)} text-anchor={k.anchor ?? "start"} class="label-strong">
+          {k.label}
+        </text>
+        {k.sub && (
+          <text x={x(k.x) + (k.anchor === "end" ? -10 : 10)} y={y(k.y) - 10} text-anchor={k.anchor ?? "start"}>
+            {k.sub}
+          </text>
+        )}
+      </g>
+    ))
+  }
+</svg>

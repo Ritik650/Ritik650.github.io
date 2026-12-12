@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="404 · row not found · Ritik Yadav" description="This page does not exist.">
+  <div class="wrap flex min-h-[80svh] flex-col justify-center pt-24">
+    <p class="eyebrow">error 404</p>
+    <h1 class="mt-3 text-4xl font-semibold sm:text-6xl">0 rows returned.</h1>
+    <pre class="panel mono mt-8 max-w-xl overflow-x-auto p-5 text-[0.8125rem] leading-6 text-muted"><code><span class="text-amber">select</span> * <span class="text-amber">from</span> pages
+<span class="text-amber">where</span> path = <span class="text-accent" data-path>'this one'</span>;
+<span class="text-faint">-- (0 rows)</span></code></pre>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a class="btn btn-primary" href="/">Back to the start</a>
+      <a class="btn" href="/#model">See the runs</a>
+    </div>
+  </div>
+  <script>
+    document.addEventListener("astro:page-load", () => {
+      const el = document.querySelector("[data-path]");
+      if (el) el.textContent = `'${location.pathname.slice(0, 60)}'`;
+    });
+  </script>
+</Base>

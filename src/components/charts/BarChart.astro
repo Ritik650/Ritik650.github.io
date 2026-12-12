@@ -1,0 +1,55 @@
+---
+// A static horizontal bar chart, drawn at build time.
+import { scaleBand, scaleLinear } from "d3-scale";
+
+interface Props {
+  rows: { label: string; value: number; tone?: "accent" | "amber" | "muted"; text: string }[];
+  domain: [number, number];
+  rule?: { v: number; label: string };
+  caption: string;
+  title: string;
+  desc: string;
+}
+const { rows, domain, rule, caption, title, desc } = Astro.props;
+const W = 640;
+const H = Math.max(180, rows.length * 52 + 70);
+const left = 150;
+const x = scaleLinear().domain(domain).range([left, W - 70]);
+const y = scaleBand<string>()
+  .domain(rows.map((r) => r.label))
+  .range([40, H - 24])
+  .padding(0.3);
+const id = `bc-${[...title].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7).toString(36)}`;
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} class="chart block h-auto w-full" role="img" aria-labelledby={`${id}-t ${id}-d`}>
+  <title id={`${id}-t`}>{title}</title>
+  <desc id={`${id}-d`}>{desc}</desc>
+  <text x={8} y={18}>{caption}</text>
+  {
+    rows.map((r) => (
+      <g>
+        <text x={left - 10} y={(y(r.label) ?? 0) + y.bandwidth() / 2 + 4} text-anchor="end" class="label-strong">
+          {r.label}
+        </text>
+        <rect
+          x={x(domain[0])}
+          y={y(r.label)}
+          width={Math.max(2, x(r.value) - x(domain[0]))}
+          height={y.bandwidth()}
+          rx="4"
+          class={r.tone === "amber" ? "fill-amber" : r.tone === "muted" ? "fill-muted" : "fill-accent"}
+        />
+        <text x={x(r.value) + 8} y={(y(r.label) ?? 0) + y.bandwidth() / 2 + 4}>{r.text}</text>
+      </g>
+    ))
+  }
+  {
+    rule && (
+      <g>
+        <line x1={x(rule.v)} x2={x(rule.v)} y1={30} y2={H - 16} style="stroke: var(--fg); opacity: .55" stroke-dasharray="4 4" />
+        <text x={x(rule.v) + 6} y={34}>{rule.label}</text>
+      </g>
+    )
+  }
+</svg>

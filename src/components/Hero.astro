@@ -1,0 +1,165 @@
+---
+import Icon from "./Icon.astro";
+import { site } from "../data/site";
+---
+
+<section class="hero relative" data-hero data-name={site.name.toUpperCase()} aria-labelledby="hero-title">
+  <div class="hero-pin">
+    <div class="grid-bg grid-fade" aria-hidden="true"></div>
+    <canvas data-particles class="particles" aria-hidden="true"></canvas>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap hero-body">
+      <div class="hero-copy">
+        <p class="eyebrow">{site.name} · {site.role.toLowerCase()}</p>
+        <h1 id="hero-title" class="mt-4 text-[2.35rem] leading-[1.04] font-semibold sm:text-5xl lg:text-[4.1rem]">
+          I turn raw public data into answers <span class="text-accent">you can check.</span>
+        </h1>
+        <p class="mt-5 max-w-2xl text-base text-muted sm:text-lg">
+          80.9 million court cases, 1.07 billion weather readings, 180k retail orders. Each one loaded, tested, modelled,
+          and traced back to the query that produced every number.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="btn btn-primary" href="#model">See the pipeline runs <Icon name="arrow-right" size={17} /></a>
+          <a class="btn" href="#playground"><Icon name="database" size={17} /> Query the data</a>
+        </div>
+        <dl class="mono mt-10 grid max-w-lg grid-cols-3 gap-3 text-xs text-muted">
+          <div class="border-l border-line-2 pl-3">
+            <dt class="sr-only">Court cases</dt>
+            <dd class="font-display text-xl font-semibold text-fg sm:text-2xl">80.9M</dd>
+            <dd>court cases</dd>
+          </div>
+          <div class="border-l border-line-2 pl-3">
+            <dt class="sr-only">Weather station-days</dt>
+            <dd class="font-display text-xl font-semibold text-fg sm:text-2xl">1.07B</dd>
+            <dd>station-days</dd>
+          </div>
+          <div class="border-l border-line-2 pl-3">
+            <dt class="sr-only">Retail order items</dt>
+            <dd class="font-display text-xl font-semibold text-fg sm:text-2xl">180k</dd>
+            <dd>order items</dd>
+          </div>
+        </dl>
+      </div>
+      <p class="hero-cue mono" aria-hidden="true">scroll to run the pipeline ↓</p>
+      <p class="hero-output mono" aria-hidden="true">
+        <span class="text-accent">✓</span> output written · <span class="text-fg">ritik_yadav</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --hero-p: 0;
+    height: 170svh;
+  }
+  .hero-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .grid-fade {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    pointer-events: none;
+  }
+  .particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+  .particles:global(.is-ready) {
+    opacity: 1;
+  }
+  .glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60vmax 60vmax at 82% 18%, var(--accent-soft), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-body {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 3.5rem;
+  }
+  .hero-copy {
+    max-width: 50rem;
+    opacity: clamp(0, calc(1 - var(--hero-p) * 2.3), 1);
+    transform: translateY(calc(var(--hero-p) * -70px));
+  }
+  .hero:global(.is-formed) .hero-copy {
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .hero-cue {
+    position: absolute;
+    white-space: nowrap;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.75rem;
+    color: var(--faint);
+    opacity: clamp(0, calc(1 - var(--hero-p) * 5), 1);
+    animation: cue 2.4s ease-in-out infinite;
+  }
+  .hero-output {
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+    opacity: clamp(0, calc((var(--hero-p) - 0.62) * 5), 1);
+  }
+  @keyframes cue {
+    50% {
+      transform: translateY(5px);
+    }
+  }
+  /* Still version: no scroll-driven assembly, the finished name sits under the text. */
+  .hero:global(.is-still) {
+    height: auto;
+  }
+  .hero:global(.is-still) .hero-pin {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+  .hero:global(.is-still) .hero-body {
+    justify-content: flex-start;
+    padding-top: 7.5rem;
+    padding-bottom: 34svh;
+  }
+  .hero:global(.is-still) .hero-cue,
+  .hero:global(.is-still) .hero-output {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero {
+      height: auto;
+    }
+    .hero-pin {
+      position: relative;
+      height: auto;
+      min-height: 100svh;
+    }
+    .hero-body {
+      justify-content: flex-start;
+      padding-top: 7.5rem;
+      padding-bottom: 34svh;
+    }
+    .hero-cue,
+    .hero-output {
+      display: none;
+    }
+  }
+</style>

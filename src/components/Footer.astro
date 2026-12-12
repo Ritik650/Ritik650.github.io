@@ -1,0 +1,31 @@
+---
+import Icon from "./Icon.astro";
+import { site } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line">
+  <div class="wrap flex flex-col gap-6 py-10 text-sm text-muted md:flex-row md:items-center md:justify-between">
+    <div class="space-y-1.5">
+      <p class="font-display text-base font-semibold text-fg">{site.name}</p>
+      <p class="mono text-xs">
+        © {year} · Built with Astro, DuckDB-WASM, OGL and GSAP. Every number on this site comes from a public repo.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a class="btn !min-h-9 !px-3 !py-1.5 text-sm" href={site.github} rel="me noopener" target="_blank">
+        <Icon name="github" size={16} /> GitHub
+      </a>
+      {
+        site.linkedin && (
+          <a class="btn !min-h-9 !px-3 !py-1.5 text-sm" href={site.linkedin} rel="me noopener" target="_blank">
+            LinkedIn
+          </a>
+        )
+      }
+      <a class="btn !min-h-9 !px-3 !py-1.5 text-sm" href="/#serve">
+        <Icon name="mail" size={16} /> Contact
+      </a>
+    </div>
+  </div>
+</footer>

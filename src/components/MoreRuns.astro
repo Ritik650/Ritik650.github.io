@@ -1,0 +1,49 @@
+---
+import Icon from "./Icon.astro";
+import { moreRuns, repoUrl } from "../data/projects";
+import { site } from "../data/site";
+---
+
+<div class="mt-20" data-reveal>
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="eyebrow">git log --all</p>
+      <h3 class="mt-2 text-2xl font-semibold">More runs</h3>
+    </div>
+    <a class="link mono text-sm" href={`${site.github}?tab=repositories`} target="_blank" rel="noopener">all repositories ↗</a>
+  </div>
+  <ul class="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+    {
+      moreRuns.map((r) => (
+        <li class="panel group flex flex-col p-5 transition-colors hover:border-line-2">
+          <p class="mono flex items-center gap-2 text-xs text-faint">
+            <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            {r.repo}
+          </p>
+          <h4 class="mt-2 font-display text-lg font-semibold">
+            <a href={repoUrl(r.repo)} target="_blank" rel="noopener" class="after:absolute after:inset-0 group-hover:text-accent">
+              {r.title}
+            </a>
+          </h4>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{r.about}</p>
+          <div class="mt-4 flex flex-wrap items-center gap-1.5">
+            {r.tags.map((t) => (
+              <span class="chip !text-[0.6875rem]">{t}</span>
+            ))}
+            {r.live && (
+              <a class="chip relative z-10 ml-auto !border-accent/40 !text-accent" href={r.live} target="_blank" rel="noopener">
+                live <Icon name="arrow-up-right" size={12} />
+              </a>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  li {
+    position: relative;
+  }
+</style>

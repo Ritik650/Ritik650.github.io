@@ -1,0 +1,111 @@
+---
+import Icon from "./Icon.astro";
+import { stages, site } from "../data/site";
+---
+
+<header class="fixed inset-x-0 top-0 z-40" transition:name="nav" transition:animate="none" data-nav>
+  <div class="border-b border-line bg-bg/95 backdrop-blur-md">
+    <div class="wrap flex h-14 items-center gap-3">
+      <a href="/" class="group flex items-center gap-2.5 font-display font-semibold tracking-tight" aria-label={`${site.name}, home`}>
+        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true" class="shrink-0">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="currentColor" class="text-line-2" stroke-width="1.5"></rect>
+          <circle cx="9" cy="16" r="2.6" class="fill-accent"></circle>
+          <circle cx="16" cy="10" r="2.2" class="fill-faint"></circle>
+          <circle cx="16" cy="22" r="2.2" class="fill-faint"></circle>
+          <circle cx="23" cy="16" r="2.6" class="fill-amber"></circle>
+          <path d="M11.4 15 14 11.2M11.4 17 14 20.8M18 11.2l2.6 3.8M18 20.8l2.6-3.8" class="stroke-line-2" stroke-width="1.4"></path>
+        </svg>
+        <span class="text-[0.95rem]">{site.name}</span>
+      </a>
+
+      <nav aria-label="Pipeline stages" class="mx-auto hidden items-center md:flex">
+        <ol class="flex items-center">
+          {
+            stages.map((s, i) => (
+              <li class="flex items-center">
+                {i > 0 && <span class="stage-pipe mx-1 h-px w-6 bg-line-2 lg:w-10" aria-hidden="true" />}
+                <a href={`/#${s.id}`} data-stage-link={s.id} class="stage-link">
+                  <span class="dot" aria-hidden="true" />
+                  <span class="mono text-[0.7rem] text-faint">{s.n}</span>
+                  <span>{s.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-1.5 md:ml-0">
+        <button
+          type="button"
+          data-palette-open
+          class="flex h-9 items-center gap-2 rounded-lg border border-line px-2.5 text-sm text-muted transition-colors hover:border-accent hover:text-fg"
+          aria-label="Open the command menu"
+        >
+          <Icon name="search" size={16} />
+          <span class="hidden sm:inline">Jump to</span>
+          <kbd class="kbd hidden sm:inline" data-mod-key>Ctrl K</kbd>
+        </button>
+        <button
+          type="button"
+          data-theme-toggle
+          class="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-accent hover:text-fg"
+          aria-label="Switch colour theme"
+        >
+          <span class="theme-icon-dark"><Icon name="moon" size={17} /></span>
+          <span class="theme-icon-light"><Icon name="sun" size={17} /></span>
+        </button>
+      </div>
+    </div>
+    <div class="h-[2px] w-full overflow-hidden" aria-hidden="true">
+      <div data-progress class="h-full w-full origin-left bg-gradient-to-r from-accent to-amber" style="transform: scaleX(0)"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .stage-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border: 1px solid transparent;
+    transition:
+      color 0.25s,
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+  .stage-link:hover {
+    color: var(--fg);
+  }
+  .stage-link .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line-2);
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .stage-link[aria-current="step"] {
+    color: var(--fg);
+    border-color: var(--line);
+    background: var(--bg-2);
+  }
+  .stage-link[aria-current="step"] .dot,
+  .stage-link[data-done] .dot {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .stage-link[aria-current="step"] .dot {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  :global([data-theme="dark"]) .theme-icon-light,
+  :global([data-theme="light"]) .theme-icon-dark {
+    display: none;
+  }
+</style>
