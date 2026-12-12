@@ -6,7 +6,6 @@ export const site = {
   title: "Ritik Yadav · data pipelines, analysis and the queries behind them",
   description:
     "Portfolio of Ritik Yadav: 80.9M court cases in DuckDB and dbt, 1.07B NOAA weather rows in ClickHouse, a 180k-order retail star schema, and a live SQL playground on the real outputs.",
-  url: "https://ritik650.github.io",
   github: "https://github.com/Ritik650",
   // Add these when ready. Each one appears on the page only once it is filled in.
   linkedin: "",

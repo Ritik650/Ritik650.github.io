@@ -13,7 +13,8 @@ const intentDirective = {
 };
 
 export default defineConfig({
-  site: "https://ritik650.github.io",
+  // The address the site is served from, for canonical and Open Graph URLs. Hosts can set SITE_URL instead.
+  site: process.env.SITE_URL || "https://ritik650.github.io",
   trailingSlash: "ignore",
   integrations: [react(), intentDirective],
   vite: {
