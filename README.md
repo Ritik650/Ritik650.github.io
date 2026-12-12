@@ -85,7 +85,8 @@ scripts/build_data.py
 The build is a plain static folder, `dist/`, so any static host can serve it. The site's links start at the
 domain root (`/work/...`, `/data/...`), so serve it at the root of a domain or subdomain, not under a sub-path.
 
-Set the address the site will live at, for canonical and Open Graph links, in either of these places:
+It is live at https://ritik650.github.io (GitHub Pages, below). To serve it somewhere else, set the address it
+will live at, for canonical and Open Graph links, in either of these places:
 - the `SITE_URL` environment variable on the host, such as `https://ritikyadav.vercel.app`;
 - the fallback in `astro.config.mjs`.
 
@@ -106,18 +107,19 @@ Set the address the site will live at, for canonical and Open Graph links, in ei
 
 Each push to `main` redeploys, and pull requests get preview links.
 
-### GitHub Pages
+### GitHub Pages (how this repository is published)
 
-Pages gives `<user>.github.io` only to a repository named `<user>.github.io`, so:
+This repository is named `Ritik650.github.io`, so GitHub Pages serves it at the root of
+**https://ritik650.github.io**. The project sites at `ritik650.github.io/<repo>/` keep working beside it. It is set up
+like this:
 
-1. Rename this repository to `Ritik650.github.io` (Settings > General). Existing links redirect.
-2. Set Settings > Pages > Source to **GitHub Actions**.
-3. Add a repository variable `DEPLOY_TO_PAGES` = `true` (Settings > Secrets and variables > Actions > Variables).
-4. Push to `main`, or run **deploy to GitHub Pages** from the Actions tab. The site goes live at
-   `https://ritik650.github.io`.
+- Settings > Pages > Source is **GitHub Actions**.
+- The repository variable `DEPLOY_TO_PAGES` is `true`.
+- `deploy-pages.yml` therefore builds and publishes on every push to `main`. It can also be run by hand from the
+  Actions tab.
 
-A custom domain also works without the rename, because Pages serves a custom domain at its root. The deploy
-workflow then uses that domain as `SITE_URL` by itself.
+To pause deploys, set `DEPLOY_TO_PAGES` to anything else. A custom domain added in Settings > Pages is picked up as
+`SITE_URL` on the next deploy.
 
 ### Your own domain (.dev, .me, .in, .com ...)
 
