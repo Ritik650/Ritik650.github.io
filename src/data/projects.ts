@@ -177,6 +177,7 @@ export const moreRuns: MoreRun[] = [
     title: "Data analyst agent",
     about: "Dataset and question in, analytical report out. A critic agent checks every number in the report against the output of sandboxed code.",
     tags: ["FastAPI", "Celery", "Redis", "LLM agents"],
+    live: "https://data-analyst-agent-khaki-three.vercel.app",
   },
   {
     repo: "grounded-voice",
@@ -187,8 +188,9 @@ export const moreRuns: MoreRun[] = [
   {
     repo: "RAG-Microservice",
     title: "RAG microservice",
-    about: "A corpus-agnostic document Q&A service: ingest PDFs, Word, HTML or CSV, then answer with inline citations and token streaming.",
+    about: "A corpus-agnostic document Q&A service: upload PDFs, Word, HTML or CSV in its chat UI, then get answers with inline citations and token streaming.",
     tags: ["FastAPI", "Qdrant", "embeddings", "eval"],
+    live: "https://rag-microservice-29fz.onrender.com",
   },
   {
     repo: "Lens-Assist",

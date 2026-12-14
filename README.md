@@ -58,12 +58,10 @@ DuckDB-WASM loads its worker and engine from jsDelivr the first time the playgro
 
 ## Placeholders to fill
 
-Empty values hide or disable the part of the page they feed. Nothing is made up.
+Empty values hide or disable the part of the page they feed. Nothing is made up. The LinkedIn link and the résumé (`public/Ritik_Yadav_CV.pdf`, linked from `resumeUrl` in `src/data/site.ts`) are filled in; to update the résumé, replace that PDF.
 
 | Where | What |
 | --- | --- |
-| `src/data/site.ts` → `linkedin` | profile URL; the link appears once it is set |
-| `src/data/site.ts` → `resumeUrl` | a PDF in `public/`, e.g. `/resume.pdf`; until then the button says "Résumé coming soon" |
 | `src/data/site.ts` → `contactEndpoint` | a form backend that accepts a JSON POST, such as Formspree; until then the form says it is not connected |
 | `src/data/hackathons.json` → `result` | each event's outcome; dates are the repositories' creation dates, so correct them if needed |
 
