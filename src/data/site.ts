@@ -7,10 +7,10 @@ export const site = {
   description:
     "Portfolio of Ritik Yadav: 80.9M court cases in DuckDB and dbt, 1.07B NOAA weather rows in ClickHouse, a 180k-order retail star schema, and a live SQL playground on the real outputs.",
   github: "https://github.com/Ritik650",
-  // Add these when ready. Each one appears on the page only once it is filled in.
-  linkedin: "",
-  // A PDF dropped into public/ (for example "/resume.pdf"). Empty shows "Résumé coming soon".
-  resumeUrl: "",
+  // Each one appears on the page only once it is filled in.
+  linkedin: "https://www.linkedin.com/in/ritikyadav-",
+  // A PDF in public/. Empty shows "Résumé coming soon".
+  resumeUrl: "/Ritik_Yadav_CV.pdf",
   // A form backend that accepts a JSON POST, such as a Formspree or Getform endpoint.
   // Empty keeps the form visible but tells the visitor it is not connected yet.
   contactEndpoint: "",
