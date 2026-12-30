@@ -1,30 +1,29 @@
 # Ritik Yadav · portfolio
 
-A one-page portfolio laid out as a data pipeline: **Ingest** (about), **Transform** (skills),
-**Model** (projects) and **Serve** (SQL playground and contact), with one detail page per
-flagship project under `/work/<slug>/`.
+A short landing page in plain words, with the detail on its own pages.
 
-Every number on the site comes from files the project repositories already commit, fetched at
-pinned commits by `scripts/build_data.py`.
+| Page | What it holds |
+| --- | --- |
+| `/` | who I am, three projects as question and answer, experience, education, tools, contact |
+| `/work/` | every project, and hackathon entries |
+| `/work/<slug>/` | one page per main project: the answer first, then the findings, the limits and how it was built |
+| `/skills/` | each tool, with links to the projects that used it |
+| `/playground/` | a SQL playground over the projects' published results |
 
-## What is on the page
+Every number on the site comes from files the project repositories already commit. The charts and the playground read
+copies fetched at pinned commits by `scripts/build_data.py`.
 
-- **Hero.** Scattered points gather into the name as you scroll, and the pointer pushes them
-  aside. WebGL (OGL) on desktop, a lighter 2D canvas on phones and narrow screens, and a still
-  frame for reduced motion or Save-Data.
-- **Skills as schema tables.** Each row links to where the skill was used. There are no
-  percentage bars.
-- **Pipeline-run cards.** The three flagship projects. Their stages light up one by one as each
-  card scrolls past, and the counters run to 80.9M, 1.07B and 180k.
-- **Court case study.** A scrollytelling chart pinned beside the steps, through seven scenes:
-  share of cases closed, the closed-only median, the Kaplan-Meier median, five-year survival,
-  district spread, stage of pending cases and model ROC-AUC. It is drawn at build time, with
-  no chart library in the browser.
-- **Hackathons as a commit graph.** Read from `src/data/hackathons.json`.
-- **Live SQL playground.** DuckDB-WASM runs over Parquet samples of the real outputs, with
-  preset questions and an automatic chart. It loads only when scrolled into view.
-- **Site-wide.** Ctrl/⌘ K command palette, dark and light themes, page transitions and a
-  contact form.
+## How it behaves
+
+- **Court-case dots.** In the first project on the landing page, 100 dots lie scattered, then sort themselves by what
+  happened to the case. Plain HTML and CSS, drawn from the project's survival curve.
+- **Two-bar findings.** A project's main result is shown as two bars that grow when they come into view.
+- **Court story.** On `/work/where-justice-gets-stuck/`, a pinned chart changes through seven steps as you scroll. It is
+  drawn at build time, with no chart library in the browser.
+- **SQL playground.** DuckDB-WASM runs over Parquet samples of the real outputs, with preset questions and an automatic
+  chart. The engine loads only when a query is run.
+- **Site-wide.** Dark and light themes, page transitions, a Ctrl/⌘ K menu, and no movement for visitors who ask for
+  reduced motion.
 
 ## Run it
 
@@ -49,32 +48,34 @@ to raw.githubusercontent.com. It rewrites three outputs:
 | --- | --- |
 | `public/data/*.parquet` | the SQL playground (8 tables) |
 | `src/data/tables.json` | the playground's table list and column notes |
-| `src/data/story.json` | the case study and the project pages |
+| `src/data/story.json` | the court-case dots, the court story and the project pages' charts |
 
 To pick up newer project outputs, change the commit SHAs in `REPOS` at the top of the script
 and run it again.
 
-DuckDB-WASM loads its worker and engine from jsDelivr the first time the playground opens.
+DuckDB-WASM loads its worker and engine from jsDelivr the first time a query is run.
 
-## Placeholders to fill
-
-Empty values hide or disable the part of the page they feed. Nothing is made up. The LinkedIn link and the résumé (`public/Ritik_Yadav_CV.pdf`, linked from `resumeUrl` in `src/data/site.ts`) are filled in; to update the résumé, replace that PDF.
+## Editing the content
 
 | Where | What |
 | --- | --- |
-| `src/data/site.ts` → `contactEndpoint` | a form backend that accepts a JSON POST, such as Formspree; until then the form says it is not connected |
-| `src/data/hackathons.json` → `result` | each event's outcome; dates are the repositories' creation dates, so correct them if needed |
+| `src/data/site.ts` | name, role, email, links and the menu |
+| `src/data/about.ts` | experience, education, hackathon record and main tools on the landing page |
+| `src/data/projects.ts` | the projects: plain question and answer first, technical detail after |
+| `src/data/skills.ts` | the skills page |
+| `src/data/hackathons.json` | hackathon entries; fill in `result` to show an outcome. Dates are the repositories' creation dates, so correct them if needed |
+| `public/Ritik_Yadav_CV.pdf` | the résumé; replace the file to update it |
 
 ## Layout
 
 ```
 src/
-  pages/            index, work/[slug], 404
-  components/       one file per section; charts/ holds the build-time SVG charts
-  components/react/ CommandPalette (hydrated on Ctrl/⌘ K or hover) and Playground (on view)
-  scripts/          motion (Lenis + GSAP ScrollTrigger), hero, DuckDB and chart helpers
-  data/             site settings, projects, skills, hackathons, playground presets
-  directives/       client:intent, the palette's hydration trigger
+  pages/            index, work/, work/[slug], skills, playground, 404
+  components/       landing page sections, Compare (the bars), CourtStory; charts/ holds the build-time line chart
+  components/react/ CommandPalette (hydrated on Ctrl/⌘ K) and Playground
+  scripts/          page behaviour, DuckDB and chart helpers
+  data/             all content
+  directives/       client:intent, the menu's hydration trigger
 scripts/build_data.py
 ```
 
