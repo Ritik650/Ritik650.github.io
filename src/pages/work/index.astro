@@ -1,0 +1,100 @@
+---
+import Base from "../../layouts/Base.astro";
+import Contact from "../../components/Contact.astro";
+import { projects, moreProjects, repoUrl } from "../../data/projects";
+import { site } from "../../data/site";
+import data from "../../data/hackathons.json";
+
+type Entry = { date: string; event: string; project: string; about: string; repo: string; result: string };
+const hackathons = [...(data.entries as Entry[])].sort((a, b) => b.date.localeCompare(a.date));
+const month = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+---
+
+<Base title="Projects, Ritik Yadav" description="Data projects by Ritik Yadav: court delays, India's heat record, a supply chain dashboard, AI tools and hackathon entries.">
+  <div class="wrap pt-12 sm:pt-16">
+    <h1 class="text-[clamp(2.5rem,7vw,4rem)] leading-none font-semibold">Projects</h1>
+
+    <section class="mt-12" aria-labelledby="main-title">
+      <h2 id="main-title" class="mb-8 text-3xl font-semibold">Data projects</h2>
+      {
+        projects.map((p) => (
+          <article class="grid gap-x-12 gap-y-3 border-t border-line py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+            <h3 class="text-2xl leading-tight font-semibold sm:text-[1.75rem]" transition:name={`title-${p.slug}`}>
+              <a class="hover:text-accent" href={`/work/${p.slug}/`}>
+                {p.title}
+              </a>
+            </h3>
+            <div>
+              <p class="text-lg font-medium">{p.question}</p>
+              <p class="mt-2 text-[1.0625rem] leading-relaxed text-muted">{p.answer}</p>
+              <p class="mt-3 text-[0.9375rem] text-faint">{p.tools.join(", ")}</p>
+              <p class="mt-3">
+                <a class="link" href={`/work/${p.slug}/`}>
+                  Read the project<span class="sr-only">: {p.title}</span>
+                </a>
+              </p>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="mt-16 sm:mt-20" aria-labelledby="more-title">
+      <h2 id="more-title" class="text-3xl font-semibold">AI and software projects</h2>
+      <ul class="mt-8 grid gap-x-16 md:grid-cols-2">
+        {
+          moreProjects.map((r) => (
+            <li class="border-t border-line py-6">
+              <h3 class="text-xl font-semibold">{r.title}</h3>
+              <p class="mt-2 leading-relaxed text-muted">{r.about}</p>
+              <p class="mt-2 text-[0.9375rem] text-faint">{r.tools.join(", ")}</p>
+              <p class="mt-3 flex gap-6">
+                {r.live && (
+                  <a class="link" href={r.live} target="_blank" rel="noopener">
+                    Live demo<span class="sr-only"> of {r.title}</span>
+                  </a>
+                )}
+                <a class="link" href={repoUrl(r.repo)} target="_blank" rel="noopener">
+                  Code<span class="sr-only"> for {r.title}</span>
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="border-t border-line pt-6">
+        <a class="link" href={`${site.github}?tab=repositories`} target="_blank" rel="noopener">Every repository on GitHub</a>
+      </p>
+    </section>
+
+    <section id="hackathons" class="mt-16 sm:mt-20" aria-labelledby="hack-title">
+      <h2 id="hack-title" class="text-3xl font-semibold">Hackathons</h2>
+      <p class="mt-3 max-w-[40rem] text-lg text-muted">4 national wins and 10+ finals with Team InnovAIT. Recent entries:</p>
+      <ul class="mt-8">
+        {
+          hackathons.map((e) => (
+            <li class="grid gap-x-12 gap-y-1 border-t border-line py-5 md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1.6fr)]">
+              <p class="text-muted">
+                <time datetime={e.date}>{month(e.date)}</time>
+              </p>
+              <div>
+                <h3 class="text-lg font-semibold">{e.project}</h3>
+                <p class="text-[0.9375rem] text-muted">{e.event}</p>
+                {e.result && <p class="font-medium text-accent">{e.result}</p>}
+              </div>
+              <p class="leading-relaxed text-muted">
+                {e.about}{" "}
+                {e.repo && (
+                  <a class="link" href={repoUrl(e.repo)} target="_blank" rel="noopener">
+                    Code<span class="sr-only"> for {e.project}</span>
+                  </a>
+                )}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+  <Contact />
+</Base>
