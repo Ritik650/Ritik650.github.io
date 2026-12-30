@@ -1,0 +1,92 @@
+---
+// A finding as a few labelled bars. Grey is context, green is what the project found, amber is the problem.
+// They grow when they come into view (scripts/page.ts adds data-in); without scripts they are simply there.
+import type { Bars } from "../data/projects";
+
+interface Props {
+  bars: Bars;
+}
+const { caption, of, share, rows } = Astro.props.bars;
+---
+
+<figure class="compare" data-grow>
+  <figcaption>{caption}</figcaption>
+  {
+    rows.map((r) => (
+      <div class="bar">
+        <p>
+          <span>
+            {r.label}
+            {r.note && <small>{r.note}</small>}
+          </span>
+          <strong>{r.text}</strong>
+        </p>
+        <span class:list={["track", { share }]} aria-hidden="true">
+          <span class:list={["fill", r.tone]} style={`width:${((r.value / of) * 100).toFixed(1)}%`} />
+        </span>
+      </div>
+    ))
+  }
+</figure>
+
+<style>
+  figcaption {
+    color: var(--muted);
+  }
+  .bar {
+    margin-top: 1rem;
+  }
+  .bar p {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    line-height: 1.35;
+  }
+  .bar small {
+    display: block;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .bar strong {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .track {
+    display: block;
+    height: 0.75rem;
+    margin-top: 0.4rem;
+    border-radius: 0 4px 4px 0;
+  }
+  /* Shares are out of 100, so the whole is drawn too. */
+  .track.share {
+    background: var(--bg-3);
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--mark-quiet);
+    transform-origin: left;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .fill.found {
+    background: var(--mark);
+    transition-delay: 0.35s;
+  }
+  .fill.problem {
+    background: var(--mark-warm);
+  }
+  :global(html.js) .compare:not([data-in]) .fill {
+    transform: scaleX(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .compare:not([data-in]) .fill {
+      transform: none;
+    }
+  }
+</style>

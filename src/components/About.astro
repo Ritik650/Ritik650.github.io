@@ -1,0 +1,55 @@
+---
+import { about, mainTools } from "../data/about";
+---
+
+<section id="about" class="wrap pt-20 sm:pt-24" aria-labelledby="about-title">
+  <h2 id="about-title" class="text-3xl font-semibold sm:text-4xl">About me</h2>
+  <dl class="mt-8">
+    {
+      about.map((b) => (
+        <div class="fact">
+          <dt>{b.heading}</dt>
+          {b.facts.map((f) => (
+            <dd>
+              <p class="text-lg font-medium">{f.title}</p>
+              {f.when && <p class="text-[0.9375rem] text-faint">{f.when}</p>}
+              {f.text && <p class="mt-1 text-muted">{f.text}</p>}
+            </dd>
+          ))}
+        </div>
+      ))
+    }
+    <div class="fact">
+      <dt>Tools</dt>
+      <dd>
+        <p class="text-lg leading-relaxed font-medium">{mainTools.join(", ")}</p>
+        <p class="mt-1"><a class="link" href="/skills/">See which project used each tool</a></p>
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .fact {
+    display: grid;
+    gap: 0.75rem;
+    border-top: 1px solid var(--line);
+    padding-block: 1.5rem;
+  }
+  .fact dt {
+    color: var(--muted);
+  }
+  @media (min-width: 768px) {
+    .fact {
+      grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+    .fact dt {
+      padding-top: 0.1rem;
+    }
+    /* One fact alone may use both columns. */
+    .fact dd:only-of-type {
+      grid-column: 2 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import { site } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line">
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-8 text-[0.9375rem] text-muted">
+    <p>© {year} {site.name}. Every number here comes from a public repository.</p>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2">
+      <li><a class="hover:text-accent" href="/work/">Projects</a></li>
+      <li><a class="hover:text-accent" href="/skills/">Skills</a></li>
+      <li><a class="hover:text-accent" href="/playground/">SQL playground</a></li>
+      <li><a class="hover:text-accent" href={site.github} target="_blank" rel="me noopener">GitHub</a></li>
+      <li><a class="hover:text-accent" href={site.linkedin} target="_blank" rel="me noopener">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
