@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+import Playground from "../components/react/Playground";
+import tables from "../data/tables.json";
+import { presets } from "../data/queries";
+---
+
+<Base title="SQL playground, Ritik Yadav" description="Query the published results of Ritik Yadav's court, heat and supply chain projects in SQL, in your browser.">
+  <div class="wrap pt-12 pb-20 sm:pt-16">
+    <h1 class="text-[clamp(2.25rem,6vw,3.5rem)] leading-none font-semibold">Query the results yourself</h1>
+    <p class="mt-5 max-w-[40rem] text-lg text-muted">
+      Pick a question to run it, or write your own SQL. These are the published results of my three main projects, and
+      everything runs in your browser.
+    </p>
+    <div class="mt-10">
+      <Playground client:load tables={tables} presets={presets} />
+    </div>
+  </div>
+</Base>

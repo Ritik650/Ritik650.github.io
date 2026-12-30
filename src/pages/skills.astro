@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import Contact from "../components/Contact.astro";
+import { skillGroups } from "../data/skills";
+---
+
+<Base title="Skills, Ritik Yadav" description="The tools Ritik Yadav has shipped with, and the project that used each one: SQL, Python, Power BI, dbt, DuckDB, ClickHouse, PyTorch and more.">
+  <div class="wrap pt-12 sm:pt-16">
+    <h1 class="text-[clamp(2.5rem,7vw,4rem)] leading-none font-semibold">Skills</h1>
+    <p class="mt-5 max-w-[36rem] text-lg text-muted">Every tool here links to a project where I used it.</p>
+
+    {
+      skillGroups.map((g) => (
+        <section class="mt-14" aria-labelledby={`skill-${g.id}`}>
+          <h2 id={`skill-${g.id}`} class="text-2xl font-semibold">
+            {g.title}
+          </h2>
+          <table class="mt-4 w-full text-left">
+            <thead class="sr-only">
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Used for</th>
+                <th scope="col">Projects</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.rows.map((r) => (
+                <tr class="grid gap-x-8 gap-y-0.5 border-t border-line py-3.5 md:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1.3fr)]">
+                  <th scope="row" class="text-lg font-medium">
+                    {r.name}
+                  </th>
+                  <td class="text-muted">{r.use}</td>
+                  <td class="flex flex-wrap gap-x-5 gap-y-1">
+                    {r.usedIn.map((u) => (
+                      <a class="link" href={u.href} {...(u.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+                        {u.label}
+                      </a>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))
+    }
+  </div>
+  <Contact />
+</Base>
