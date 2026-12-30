@@ -5,7 +5,7 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import CommandPalette from "../components/react/CommandPalette";
 import { site } from "../data/site";
-import { runs } from "../data/projects";
+import { projects } from "../data/projects";
 
 interface Props {
   title?: string;
@@ -14,19 +14,14 @@ interface Props {
 const { title = site.title, description = site.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
-// Page transition: the outgoing page lifts away, the next one rises in like the next stage.
-const stage = {
-  forwards: {
-    old: { name: "stage-out", duration: "160ms", easing: "ease-in", fillMode: "both" },
-    new: { name: "stage-in", duration: "320ms", easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fillMode: "both" },
-  },
-  backwards: {
-    old: { name: "stage-out", duration: "160ms", easing: "ease-in", fillMode: "both" },
-    new: { name: "stage-in", duration: "320ms", easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fillMode: "both" },
-  },
+// Page transition: a quick cross-fade, while a project's title travels from the list to its own page.
+const fades = {
+  old: { name: "page-out", duration: "120ms", easing: "ease-in", fillMode: "both" },
+  new: { name: "page-in", duration: "260ms", easing: "ease-out", fillMode: "both" },
 };
+const fade = { forwards: fades, backwards: fades };
 
-const paletteRuns = runs.map((r) => ({ slug: r.slug, title: r.title, live: r.live ?? "" }));
+const paletteProjects = projects.map((p) => ({ slug: p.slug, title: p.title }));
 ---
 
 <!doctype html>
@@ -59,7 +54,11 @@ const paletteRuns = runs.map((r) => ({ slug: r.slug, title: r.title, live: r.liv
           if (meta) meta.setAttribute("content", theme === "light" ? "#f6f8f7" : "#0b1016");
         };
         apply();
-        document.addEventListener("astro:after-swap", apply);
+        document.documentElement.classList.add("js");
+        document.addEventListener("astro:after-swap", () => {
+          apply();
+          document.documentElement.classList.add("js");
+        });
       })();
     </script>
     <ClientRouter />
@@ -71,30 +70,28 @@ const paletteRuns = runs.map((r) => ({ slug: r.slug, title: r.title, live: r.liv
       >Skip to content</a
     >
     <Nav />
-    <div transition:name="page" transition:animate={stage}>
+    <div transition:name="page" transition:animate={fade}>
       <main id="main" tabindex="-1" class="outline-none">
         <slot />
       </main>
       <Footer />
     </div>
-    <CommandPalette client:intent transition:persist runs={paletteRuns} resumeUrl={site.resumeUrl} github={site.github} />
+    <CommandPalette client:intent transition:persist projects={paletteProjects} resumeUrl={site.resumeUrl} github={site.github} linkedin={site.linkedin} />
     <script>
-      import "../scripts/motion";
+      import "../scripts/page";
     </script>
   </body>
 </html>
 
 <style is:global>
-  @keyframes stage-in {
+  @keyframes page-in {
     from {
       opacity: 0;
-      transform: translateY(16px);
     }
   }
-  @keyframes stage-out {
+  @keyframes page-out {
     to {
       opacity: 0;
-      transform: translateY(-8px);
     }
   }
 </style>

@@ -1,190 +1,163 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Icon from "../../components/Icon.astro";
+import Compare from "../../components/Compare.astro";
+import Contact from "../../components/Contact.astro";
+import CourtStory from "../../components/CourtStory.astro";
 import LineChart from "../../components/charts/LineChart.astro";
-import BarChart from "../../components/charts/BarChart.astro";
-import { runs, type Run } from "../../data/projects";
+import { projects, type Bars, type Project } from "../../data/projects";
 import story from "../../data/story.json";
 
 export function getStaticPaths() {
-  return runs.map((run, i) => ({
-    params: { slug: run.slug },
-    props: { run, prev: runs[(i + runs.length - 1) % runs.length], next: runs[(i + 1) % runs.length] },
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length] },
   }));
 }
 
 interface Props {
-  run: Run;
-  prev: Run;
-  next: Run;
+  project: Project;
+  next: Project;
 }
-const { run, prev, next } = Astro.props;
-const long = run.counter.value.toLocaleString("en-US");
-const stageNames = { ingest: "ingest", transform: "transform", model: "model", serve: "serve" } as const;
+const { project: p, next } = Astro.props;
 
-const court = story.court;
-const heat = story.heat;
-const supply = story.supply;
+const { heat, supply } = story;
 // 1982-2015: after 2015 most of these stations stop reporting, so later years are left out.
 const repeats = (heat.repeats_by_year as [number, number, number][]).filter((r) => r[2] >= 20 && r[0] <= 2015);
 const before = repeats.filter((r) => r[0] <= 2010).map((r) => r[1]);
 const r2010 = repeats.find((r) => r[0] === 2010)!;
 const r2011 = repeats.find((r) => r[0] === 2011)!;
-const yearTicks = Array.from({ length: 10 }, (_, i) => ({ v: i * 365.25, label: `${i}y` }));
-const fiveY: [number, number] = [1826, court.open_after_5y];
+
+const days = (n: number) => (n === 1 ? "1 day" : `${n} days`);
+const modes: Bars = {
+  caption: "Share of items delivered late, by shipping option",
+  of: 100,
+  share: true,
+  rows: [...supply.modes]
+    .sort((a, b) => b.late_rate - a.late_rate)
+    .map((m) => ({
+      label: m.mode,
+      note: m.promised === 0 ? `Promised the same day, took ${m.actual} days` : `Promised ${days(m.promised)}, took ${days(Number(m.actual.toFixed(1)))}`,
+      value: m.late_rate * 100,
+      text: `${Math.round(m.late_rate * 100)}%`,
+      tone: m.late_rate > 0.7 ? "problem" : undefined,
+    })),
+};
 ---
 
-<Base title={`${run.title} · run #${run.run} · Ritik Yadav`} description={`${run.question} ${run.headline}`}>
-  <div data-page-stage="model" class="wrap pt-24 sm:pt-28">
-    <nav aria-label="Breadcrumb" class="mono text-xs text-faint">
-      <a href="/#model" class="hover:text-accent">runs</a>
+<Base title={`${p.title}, a project by Ritik Yadav`} description={`${p.question} ${p.answer}`}>
+  <article class="wrap pt-8 sm:pt-12">
+    <nav aria-label="Breadcrumb" class="text-[0.9375rem] text-muted">
+      <a href="/work/" class="link">Projects</a>
       <span aria-hidden="true"> / </span>
-      <span class="text-muted" aria-current="page">{run.repo}</span>
+      <span aria-current="page">{p.title}</span>
     </nav>
 
-    <header class="mt-6 grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+    <header class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-20">
       <div>
-        <p class="mono flex flex-wrap items-center gap-3 text-xs text-faint">
-          <span class="chip !border-accent/40 !text-accent"><Icon name="check" size={13} /> succeeded</span>
-          run #{run.run}
-        </p>
-        <h1 class="mt-4 text-4xl font-semibold sm:text-5xl" transition:name={`title-${run.slug}`}>{run.title}</h1>
-        <p class="mt-4 max-w-2xl text-lg text-muted">{run.question}</p>
+        <h1 class="text-[clamp(2.25rem,6vw,3.75rem)] leading-[1.04] font-semibold" transition:name={`title-${p.slug}`}>{p.title}</h1>
+        <p class="mt-4 font-display text-xl leading-snug font-medium sm:text-2xl">{p.question}</p>
+        <div class="mt-6 max-w-[40rem] space-y-4 text-lg leading-relaxed text-muted">
+          {p.summary.map((text) => <p>{text}</p>)}
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3">
+          {
+            p.links.map((l, i) => (
+              <a class:list={["btn", { "btn-primary": i === 0 }]} href={l.href} target="_blank" rel="noopener">
+                {l.label}
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            ))
+          }
+        </div>
       </div>
-      <p class="lg:text-right" transition:name={`count-${run.slug}`}>
-        <span class="block font-display text-6xl font-semibold tracking-tight text-accent sm:text-7xl" aria-hidden="true">{run.counter.display}</span>
-        <span class="sr-only">{long} {run.counter.label}</span>
-        <span class="mono mt-1 block text-xs text-muted" aria-hidden="true">{long} {run.counter.label}</span>
-      </p>
+      <div class="self-center">
+        <Compare bars={p.compare} />
+      </div>
     </header>
 
-    <div class="mt-8 flex flex-wrap gap-2">
+    <div class="mt-20 sm:mt-24">
       {
-        run.links.map((l, i) => (
-          <a class={`btn !min-h-10 !py-2 text-sm ${i === 0 ? "btn-primary" : ""}`} href={l.href} target="_blank" rel="noopener">
-            {l.label} <Icon name="arrow-up-right" size={15} />
-            <span class="sr-only">(opens in a new tab)</span>
-          </a>
-        ))
+        p.slug === "where-justice-gets-stuck" ? (
+          <CourtStory />
+        ) : (
+          <section aria-labelledby="findings-title">
+            <h2 id="findings-title" class="text-3xl font-semibold sm:text-4xl">What I found</h2>
+            <dl class="mt-8">
+              {p.findings.map((f) => (
+                <div class="grid gap-x-12 gap-y-2 border-t border-line py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+                  <dt class="text-lg font-medium">{f.q}</dt>
+                  <dd class="max-w-[42rem] text-[1.0625rem] leading-relaxed text-muted">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )
       }
     </div>
 
-    <p class="mt-12 max-w-3xl border-l-2 border-amber/70 pl-5 text-lg leading-relaxed sm:text-xl">{run.headline}</p>
-
-    <div class="mt-12 grid gap-6 lg:grid-cols-[1fr_1.25fr]">
-      <section class="panel overflow-hidden" aria-labelledby="log-title">
-        <h2 id="log-title" class="mono border-b border-line px-5 py-3 text-xs font-normal tracking-normal text-faint">$ pipeline run --verbose</h2>
-        <ol class="mono divide-y divide-line text-[0.8125rem]">
-          {
-            run.stages.map((s, i) => (
-              <li class="grid grid-cols-[1.5rem_1fr] gap-3 px-5 py-4">
-                <span class="text-accent" aria-hidden="true">✓</span>
-                <div>
-                  <p>
-                    <span class="text-faint">[{i + 1}/4]</span> <span class="text-amber">{stageNames[s.id]}</span>{" "}
-                    <span class="text-fg">{s.title}</span>
-                  </p>
-                  <p class="mt-1 font-sans text-sm text-muted">{s.detail}</p>
-                </div>
-              </li>
-            ))
-          }
-          <li class="px-5 py-3 text-faint">
-            <span class="text-accent">done</span> · stack: {run.stack.join(", ")}
-          </li>
-        </ol>
-      </section>
-
-      <figure class="panel p-4 sm:p-5">
-        {
-          run.slug === "where-justice-gets-stuck" && (
-            <LineChart
-              points={court.km as [number, number][]}
-              xDomain={[0, 3300]}
-              yDomain={[0, 1]}
-              xTicks={yearTicks}
-              yTicks={[0, 0.25, 0.5, 0.75, 1].map((v) => ({ v, label: `${v * 100}%` }))}
-              yLabel="share of cases still open"
-              step
-              marks={[
-                { x: court.km_median_days, y: 0.5, label: `${court.km_median_days} days`, sub: "half still open" },
-                { x: fiveY[0], y: fiveY[1], label: `${Math.round(fiveY[1] * 100)}% open at 5 years`, tone: "amber" },
-              ]}
-              title="Share of court cases still open, by time since filing"
-              desc={`Kaplan-Meier curve over ${court.usable_rows.toLocaleString("en-US")} cases. Half are still open at ${court.km_median_days} days; ${Math.round(fiveY[1] * 100)}% at five years.`}
-            />
-          )
-        }
-        {
-          run.slug === "india-heat-record" && (
+    {
+      p.slug === "india-heat-record" && (
+        <figure class="mt-10">
+          <figcaption class="max-w-[42rem] text-lg font-medium">The fault, seen across every station: repeated highs jump in a single year.</figcaption>
+          <div class="panel mt-5 p-4 sm:p-6">
             <LineChart
               points={repeats.map((r) => [r[0], r[1]] as [number, number])}
               xDomain={[repeats[0][0], repeats[repeats.length - 1][0]]}
               yDomain={[0, 22]}
               xTicks={[1985, 1990, 1995, 2000, 2005, 2010, 2015].map((v) => ({ v, label: String(v) }))}
               yTicks={[0, 5, 10, 15, 20].map((v) => ({ v, label: `${v}%` }))}
-              yLabel="days whose maximum repeats the day before"
+              yLabel="share of days whose high repeats the day before"
               marks={[
-                { x: r2010[0], y: r2010[1], label: `${r2010[1].toFixed(1)}%`, sub: "2010", tone: "accent", anchor: "end" },
+                { x: r2010[0], y: r2010[1], label: `${r2010[1].toFixed(1)}%`, sub: "2010", tone: "accent", anchor: "end", below: true },
                 { x: r2011[0], y: r2011[1], label: `${r2011[1].toFixed(1)}%`, sub: "2011", tone: "amber", anchor: "end" },
               ]}
-              title="Share of days with a repeated daily maximum, all stations, by year"
+              title="Share of days whose high repeats the day before, all stations, by year"
               desc={`Across all stations the share stays between ${Math.min(...before).toFixed(1)} and ${Math.max(...before).toFixed(1)} percent from 1982 to 2010 (${r2010[1].toFixed(1)}% in 2010), then jumps to ${r2011[1].toFixed(1)}% in 2011.`}
             />
-          )
-        }
-        {
-          run.slug === "supply-chain-decision-dashboard" && (
-            <BarChart
-              rows={supply.modes.map((m) => ({
-                label: m.mode,
-                value: m.late_rate,
-                text: `${(m.late_rate * 100).toFixed(1)}% · promise ${m.promised}d, actual ${m.actual}d`,
-                tone: m.late_rate >= 0.79 ? "amber" : "accent",
-              }))}
-              domain={[0, 1]}
-              rule={{ v: supply.late_rate, label: `all items ${(supply.late_rate * 100).toFixed(1)}%` }}
-              caption="share of items delivered late, by shipping mode"
-              title="Late delivery rate by shipping mode"
-              desc={`First Class is late on 100% of items and Second Class on 79.8%, against ${(supply.late_rate * 100).toFixed(1)}% overall.`}
-            />
-          )
-        }
-        <figcaption class="mono mt-3 text-[0.6875rem] text-faint">
-          Drawn from {run.repo}'s published outputs at a pinned commit.
-        </figcaption>
-      </figure>
-    </div>
+          </div>
+        </figure>
+      )
+    }
+    {
+      p.slug === "supply-chain-decision-dashboard" && (
+        <div class="mt-6 max-w-[44rem]">
+          <Compare bars={modes} />
+        </div>
+      )
+    }
 
-    <section class="mt-16" aria-labelledby="findings-title">
-      <h2 id="findings-title" class="text-2xl font-semibold sm:text-3xl">What the run found</h2>
-      <dl class="mt-6 grid gap-3 md:grid-cols-2">
+    <section class="mt-20 max-w-[42rem] sm:mt-24" aria-labelledby="limits-title">
+      <h2 id="limits-title" class="text-2xl font-semibold sm:text-3xl">What this can't tell you</h2>
+      <p class="mt-3 text-lg leading-relaxed text-muted">{p.limits}</p>
+    </section>
+
+    <section class="mt-16 sm:mt-20" aria-labelledby="built-title">
+      <h2 id="built-title" class="text-2xl font-semibold sm:text-3xl">How I built it</h2>
+      <p class="mt-2 text-muted">For technical readers.</p>
+      <ol class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {
-          run.findings.map((f, i) => (
-            <div class="panel p-5">
-              <dt class="mono text-xs text-faint">
-                <span class="text-accent">Q{i + 1}</span> {f.q}
-              </dt>
-              <dd class="mt-2 leading-relaxed text-muted">{f.a}</dd>
-            </div>
+          p.steps.map((s, i) => (
+            <li>
+              <h3 class="text-lg font-semibold">
+                {i + 1}. {s.title}
+              </h3>
+              <p class="mt-2 leading-relaxed text-muted">{s.detail}</p>
+            </li>
           ))
         }
-      </dl>
-      <p class="mono mt-5 flex items-start gap-2 text-xs text-muted">
-        <span class="text-amber" aria-hidden="true">⚠</span>
-        <span>{run.caveat}</span>
+      </ol>
+      <p class="mt-8 text-muted">Tools: {p.stack.join(", ")}</p>
+      <p class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+        {p.more.map((l) => <a class="link" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+        <a class="link" href="/playground/">Query the results in SQL</a>
       </p>
     </section>
 
-    <nav class="mt-20 grid gap-3 sm:grid-cols-2" aria-label="Other runs">
-      <a href={`/work/${prev.slug}/`} class="panel group p-5 hover:border-line-2">
-        <span class="mono text-xs text-faint">← run #{prev.run}</span>
-        <span class="mt-1 block font-display text-lg font-semibold group-hover:text-accent">{prev.title}</span>
-      </a>
-      <a href={`/work/${next.slug}/`} class="panel group p-5 text-right hover:border-line-2">
-        <span class="mono text-xs text-faint">run #{next.run} →</span>
-        <span class="mt-1 block font-display text-lg font-semibold group-hover:text-accent">{next.title}</span>
-      </a>
+    <nav class="mt-20 border-t border-line pt-8 sm:mt-24" aria-label="Next project">
+      <p class="text-muted">Next project</p>
+      <a href={`/work/${next.slug}/`} class="mt-1 inline-block font-display text-2xl font-semibold hover:text-accent sm:text-3xl">{next.title}</a>
+      <p class="mt-1 text-lg text-muted">{next.question}</p>
     </nav>
-  </div>
+  </article>
+  <Contact />
 </Base>

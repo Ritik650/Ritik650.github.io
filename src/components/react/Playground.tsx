@@ -137,7 +137,7 @@ export default function Playground({ tables, presets }: Props) {
             className={`h-2 w-2 rounded-full ${status.kind === "ready" ? "bg-accent" : status.kind === "error" ? "bg-danger" : loading ? "animate-pulse bg-amber" : "bg-line-2"}`}
             aria-hidden="true"
           />
-          duckdb-wasm · runs in your browser
+          DuckDB, running in your browser
         </span>
         <span className="ml-auto" role="status" aria-live="polite">
           {status.kind === "idle" && "not loaded"}
@@ -148,8 +148,8 @@ export default function Playground({ tables, presets }: Props) {
       </div>
 
       <div className="grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-        <aside className="border-b border-line p-4 lg:border-r lg:border-b-0" aria-label="Tables">
-          <p className="mono text-[0.6875rem] tracking-[0.14em] text-faint uppercase">Tables</p>
+        <aside className="order-last border-t border-line p-4 lg:order-none lg:border-t-0 lg:border-r" aria-label="Tables">
+          <p className="text-sm text-muted">Tables</p>
           <ul className="mt-2 space-y-1">
             {tables.map((t) => (
               <li key={t.name}>

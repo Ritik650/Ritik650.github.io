@@ -1,26 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "astro:transitions/client";
-import { currentTheme, prefersReducedMotion, toggleTheme } from "../../scripts/theme";
+import { currentTheme, toggleTheme } from "../../scripts/theme";
 
-type RunLink = { slug: string; title: string; live: string };
-type Props = { runs: RunLink[]; resumeUrl: string; github: string };
-type Command = { id: string; group: string; label: string; hint?: string; keywords?: string; disabled?: boolean; run: () => void };
+type ProjectLink = { slug: string; title: string };
+type Props = { projects: ProjectLink[]; resumeUrl: string; github: string; linkedin: string };
+type Command = { id: string; group: string; label: string; keywords?: string; run: () => void };
 
-function goTo(id: string) {
-  if (location.pathname === "/") {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (window.__lenis) window.__lenis.scrollTo(el, { offset: -72 });
-    else el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-    history.replaceState(history.state, "", `#${id}`);
-  } else {
-    void navigate(`/#${id}`);
-  }
-}
-
+const go = (href: string) => () => void navigate(href);
 const external = (href: string) => window.open(href, "_blank", "noopener");
 
-export default function CommandPalette({ runs, resumeUrl, github }: Props) {
+export default function CommandPalette({ projects, resumeUrl, github, linkedin }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -28,40 +17,16 @@ export default function CommandPalette({ runs, resumeUrl, github }: Props) {
   const [theme, setThemeLabel] = useState<"dark" | "light">("dark");
   const [toast, setToast] = useState("");
 
-  const commands = useMemo<Command[]>(() => {
-    const list: Command[] = [
-      { id: "ingest", group: "Go to", label: "About", hint: "01 Ingest", run: () => goTo("ingest") },
-      { id: "transform", group: "Go to", label: "Skills schema", hint: "02 Transform", run: () => goTo("transform") },
-      { id: "model", group: "Go to", label: "Projects", hint: "03 Model", keywords: "runs work", run: () => goTo("model") },
-      { id: "case", group: "Go to", label: "Case study: court delays", keywords: "scrollytelling justice", run: () => goTo("case-study") },
-      { id: "hack", group: "Go to", label: "Hackathons", keywords: "commit graph events", run: () => goTo("hackathons") },
-      { id: "serve", group: "Go to", label: "SQL playground", hint: "04 Serve", keywords: "duckdb query", run: () => goTo("playground") },
-      { id: "contact", group: "Go to", label: "Contact", keywords: "email hire message", run: () => goTo("contact") },
-      ...runs.map((r) => ({
-        id: `run-${r.slug}`,
-        group: "Runs",
-        label: r.title,
-        hint: "run log",
-        keywords: r.slug,
-        run: () => void navigate(`/work/${r.slug}/`),
-      })),
-      ...runs
-        .filter((r) => r.live)
-        .map((r) => ({ id: `live-${r.slug}`, group: "Live", label: `${r.title}: live dashboard`, hint: "↗", keywords: r.slug, run: () => external(r.live) })),
-      {
-        id: "query",
-        group: "Actions",
-        label: "Run a query in the playground",
-        keywords: "sql duckdb",
-        run: () => {
-          goTo("playground");
-          setTimeout(() => dispatchEvent(new Event("playground:open")), 350);
-        },
-      },
+  const commands = useMemo<Command[]>(
+    () => [
+      { id: "home", group: "Pages", label: "Home", keywords: "about start", run: go("/") },
+      { id: "work", group: "Pages", label: "All projects", keywords: "work hackathons", run: go("/work/") },
+      { id: "skills", group: "Pages", label: "Skills", keywords: "tools stack", run: go("/skills/") },
+      { id: "playground", group: "Pages", label: "SQL playground", keywords: "duckdb query data", run: go("/playground/") },
+      { id: "contact", group: "Pages", label: "Contact", keywords: "email hire message", run: go("/#contact") },
+      ...projects.map((p) => ({ id: p.slug, group: "Projects", label: p.title, keywords: p.slug, run: go(`/work/${p.slug}/`) })),
       { id: "theme", group: "Actions", label: `Switch to ${theme === "dark" ? "light" : "dark"} theme`, keywords: "dark light mode colour", run: () => toggleTheme() },
-      resumeUrl
-        ? { id: "resume", group: "Actions", label: "Download résumé (PDF)", keywords: "cv resume", run: () => window.open(resumeUrl, "_blank") }
-        : { id: "resume", group: "Actions", label: "Résumé PDF (coming soon)", keywords: "cv resume", disabled: true, run: () => {} },
+      { id: "resume", group: "Actions", label: "Open the résumé (PDF)", keywords: "cv resume download", run: () => external(resumeUrl) },
       {
         id: "copy",
         group: "Actions",
@@ -71,10 +36,11 @@ export default function CommandPalette({ runs, resumeUrl, github }: Props) {
           void navigator.clipboard?.writeText(location.href).then(() => setToast("Link copied"));
         },
       },
-      { id: "github", group: "Links", label: "GitHub profile", hint: "↗", run: () => external(github) },
-    ];
-    return list;
-  }, [runs, resumeUrl, github, theme]);
+      { id: "github", group: "Links", label: "GitHub", run: () => external(github) },
+      { id: "linkedin", group: "Links", label: "LinkedIn", run: () => external(linkedin) },
+    ],
+    [projects, resumeUrl, github, linkedin, theme],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -82,7 +48,7 @@ export default function CommandPalette({ runs, resumeUrl, github }: Props) {
     const words = q.split(/\s+/);
     return commands
       .map((c) => {
-        const hay = `${c.label} ${c.group} ${c.hint ?? ""} ${c.keywords ?? ""}`.toLowerCase();
+        const hay = `${c.label} ${c.group} ${c.keywords ?? ""}`.toLowerCase();
         if (!words.every((w) => hay.includes(w))) return null;
         const score = c.label.toLowerCase().startsWith(q) ? 0 : c.label.toLowerCase().includes(q) ? 1 : 2;
         return { c, score };
@@ -132,7 +98,7 @@ export default function CommandPalette({ runs, resumeUrl, github }: Props) {
   }, [index, filtered]);
 
   const exec = (c: Command | undefined) => {
-    if (!c || c.disabled) return;
+    if (!c) return;
     if (c.id !== "copy") close();
     window.__paletteWanted = false;
     c.run();
@@ -171,7 +137,7 @@ export default function CommandPalette({ runs, resumeUrl, github }: Props) {
             ref={input}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to a section, open a run, switch theme…"
+            placeholder="Go to a page, open a project, switch theme"
             className="h-13 w-full bg-transparent text-[0.95rem] text-fg outline-none placeholder:text-faint"
             role="combobox"
             aria-expanded="true"
@@ -182,24 +148,22 @@ export default function CommandPalette({ runs, resumeUrl, github }: Props) {
           <kbd className="kbd shrink-0">Esc</kbd>
         </div>
         <ul id="palette-list" role="listbox" className="max-h-[min(60svh,26rem)] overflow-y-auto p-2" aria-label="Commands">
-          {filtered.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">0 rows returned.</li>}
+          {filtered.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">Nothing matches.</li>}
           {filtered.map((c, i) => {
             const header = c.group !== lastGroup ? c.group : null;
             lastGroup = c.group;
             return (
               <li key={c.id} role="presentation">
-                {header && <p className="mono px-3 pt-3 pb-1 text-[0.6875rem] tracking-[0.14em] text-faint uppercase">{header}</p>}
+                {header && <p className="px-3 pt-3 pb-1 text-xs text-faint">{header}</p>}
                 <div
                   id={`cmd-${c.id}`}
                   role="option"
                   aria-selected={i === index}
-                  aria-disabled={c.disabled || undefined}
                   onMouseMove={() => setIndex(i)}
                   onClick={() => exec(c)}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm ${i === index ? "bg-bg-3 text-fg" : "text-muted"} ${c.disabled ? "cursor-not-allowed opacity-50" : ""}`}
+                  className={`cursor-pointer rounded-lg px-3 py-2.5 text-sm ${i === index ? "bg-bg-3 text-fg" : "text-muted"}`}
                 >
-                  <span>{c.label}</span>
-                  {c.hint && <span className="mono shrink-0 text-xs text-faint">{c.hint}</span>}
+                  {c.label}
                 </div>
               </li>
             );
@@ -210,7 +174,7 @@ export default function CommandPalette({ runs, resumeUrl, github }: Props) {
             <kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> move
           </span>
           <span>
-            <kbd className="kbd">↵</kbd> run
+            <kbd className="kbd">↵</kbd> open
           </span>
           <span className="ml-auto text-accent" role="status">
             {toast}

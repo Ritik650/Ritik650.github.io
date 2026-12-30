@@ -1,10 +1,9 @@
 ---
-// Scrollytelling for the court project. The chart is drawn here at build time with d3 scales and
-// shapes, as one SVG holding every scene; the page script only flips data-active as steps scroll by.
+// The court project's findings, one step at a time. The chart is drawn here at build time with d3 scales
+// and shapes, as one SVG holding every scene; scripts/page.ts only flips data-active as steps scroll by.
 import { scaleLinear, scaleBand } from "d3-scale";
 import { line, area, curveStepAfter } from "d3-shape";
 import { bin, max } from "d3-array";
-import Icon from "./Icon.astro";
 import story from "../data/story.json";
 
 const c = story.court;
@@ -19,12 +18,12 @@ const early = new Set(["Admission / first hearing", "Summons / notice / service"
 const stages = c.stages as { stage: string; cases: number; share: number }[];
 const earlyShare = stages.filter((s) => early.has(s.stage)).reduce((a, s) => a + s.share, 0);
 const short: Record<string, string> = {
-  b0: "B0 majority class",
-  b1: "B1 court's prior-year rate",
-  b2: "B2 court × case type",
-  m1: "M1 logistic regression",
-  m3: "M3 Cox model",
-  m2_cal: "M2 LightGBM",
+  b0: "Always the same guess",
+  b1: "Court's past record",
+  b2: "Court and case type",
+  m1: "Logistic regression",
+  m3: "Cox model",
+  m2_cal: "Final model (LightGBM)",
 };
 const models = c.models as { key: string; model: string; roc_auc: number }[];
 const b1 = models.find((d) => d.key === "b1")!.roc_auc;
@@ -113,47 +112,42 @@ for (let n = 0; n < SCENES; n++) {
 }
 css += `[data-active="2"] .km-line,[data-active="3"] .km-line{stroke-dashoffset:0}`;
 
+const million = (n: number) => `${(n / 1e6).toFixed(1)} million`;
 const steps = [
   {
-    k: "80.9M cases",
-    html: `<strong>${fmtInt(c.total_rows)} cases</strong> were filed in India's district and subordinate courts between 2010 and 2018. By the end of 2018, ${(closedShare * 100).toFixed(1)}% of the usable ones had closed. ${(c.open_at_cutoff / 1e6).toFixed(1)} million had not.`,
+    k: "How many cases",
+    html: `<strong>${million(c.total_rows)} cases</strong> were filed in India's lower courts between 2010 and 2018. By the end of 2018, about seven in ten had closed. ${million(c.open_at_cutoff)} had not.`,
   },
   {
-    k: "the usual figure",
-    html: `The usual measure of delay is the median time of the cases that closed: <strong>${c.closed_only_median_days} days</strong>. It leaves out every case still waiting, and those are the slow ones.`,
+    k: "The usual way to measure delay",
+    html: `Take the cases that closed and find the middle one: <strong>${c.closed_only_median_days} days</strong>. But that leaves out every case still waiting, and those are the slow ones.`,
   },
   {
-    k: "counting open cases",
-    html: `Count the open cases too, with a Kaplan-Meier survival curve, and half of all cases take more than <strong>${c.km_median_days} days</strong> to close. That is ${(c.km_median_days / c.closed_only_median_days).toFixed(1)} times the usual figure.`,
+    k: "Counting the cases still open",
+    html: `Count them too, and half of all cases take more than <strong>${c.km_median_days} days</strong> to close. That is ${(c.km_median_days / c.closed_only_median_days).toFixed(1)} times the usual figure.`,
   },
   {
-    k: "the long tail",
-    html: `Follow the curve out, and <strong>${Math.round(c.open_after_5y * 100)}% of cases are still open five years</strong> after they were filed.`,
+    k: "The longest waits",
+    html: `<strong>${Math.round(c.open_after_5y * 100)}% of cases are still open five years</strong> after they were filed.`,
   },
   {
-    k: "the district gap",
-    html: `Where a case is filed matters. A slow district (90th percentile) takes <strong>${ratio} times</strong> as long as a fast one: ${fmtInt(c.district_p90)} days against ${Math.round(c.district_p10)}. Only ${c.districts_cleared} of ${c.districts_compared} districts closed as many cases as were filed in 2016-18.`,
+    k: "Where the case is filed",
+    html: `In the slowest tenth of districts, a typical case takes ${fmtInt(c.district_p90)} days or more. In the fastest tenth it takes ${Math.round(c.district_p10)} or less. That is <strong>${ratio} times</strong> as long. Only ${c.districts_cleared} of ${c.districts_compared} districts closed as many cases as were filed in 2016-18.`,
   },
   {
-    k: "where cases stall",
-    html: `Of the ${(c.never_decided / 1e7).toFixed(2)} crore cases that never closed, <strong>${Math.round(earlyShare * 100)}%</strong> were last listed at admission, summons, notice or appearance: the steps that only get the parties into court. Evidence is the largest single stage at ${Math.round(stages.find((s) => s.stage === "Evidence")!.share * 100)}%.`,
+    k: "Where cases get stuck",
+    html: `Of the ${million(c.never_decided)} cases that never closed, <strong>${Math.round(earlyShare * 100)}%</strong> were last seen at the first steps, the ones that only get people into court. Evidence is the largest single stage, at ${Math.round(stages.find((s) => s.stage === "Evidence")!.share * 100)}%.`,
   },
   {
-    k: "predicting delay",
-    html: `Can delay be predicted on the day a case is filed? A LightGBM model reaches a test ROC-AUC of <strong>${m2.toFixed(3)}</strong>, against ${b1.toFixed(3)} for the court's own prior-year disposal rate. Most of the signal is in the case, not the court.`,
+    k: "Can delay be predicted?",
+    html: `Partly. On the day a case is filed, my model judges whether it will take over two years with a score of <strong>${m2.toFixed(2)}</strong>, where 0.5 is a coin toss and 1 is perfect. The court's past record alone scores ${b1.toFixed(2)}. Most of the signal is in the case, not the court.`,
   },
 ];
 ---
 
-<div id="case-study" class="mt-28 scroll-mt-20" aria-labelledby="case-title">
-  <div data-reveal>
-    <p class="eyebrow">case study · run #1</p>
-    <h3 id="case-title" class="mt-2 max-w-3xl text-3xl font-semibold sm:text-4xl">How long does justice take in India's district courts?</h3>
-    <p class="mt-4 max-w-2xl text-muted sm:text-lg">
-      Scroll through the run. The chart holds still and changes with each step. Every number comes from the project's
-      published tables.
-    </p>
-  </div>
+<section aria-labelledby="story-title">
+  <h2 id="story-title" class="text-3xl font-semibold sm:text-4xl">What I found</h2>
+  <p class="mt-3 max-w-2xl text-lg text-muted">Scroll down. The chart changes with each step.</p>
 
   <div class="scrolly mt-10" data-scrolly>
     <div class="chart-col" data-scene-host data-active="0">
@@ -162,9 +156,9 @@ const steps = [
         <svg viewBox={`0 0 ${g.W} ${g.H}`} class={`${g.cls} block h-auto w-full`} aria-hidden="true">
           {/* scene 0: waffle */}
           <g class="sc" data-in="0">
-            <text x={g.W / 2} y={28} text-anchor="middle">{fmtInt(c.usable_rows)} usable cases · each square ≈ 1%</text>
+            <text x={g.W / 2} y={28} text-anchor="middle">each square is about 1 in 100 cases</text>
             {g.wafflePaths.map((p) => <path d={p.d} class={p.tone} opacity={p.opacity} />)}
-            <text x={g.waffleX} y={g.H - 14} class="label-strong">■ closed by end-2018</text>
+            <text x={g.waffleX} y={g.H - 14} class="label-strong">■ closed by end of 2018</text>
             <text x={g.waffleX + g.cell * 10 + g.gap * 9} y={g.H - 14} text-anchor="end" class="label-strong">still open ■</text>
           </g>
 
@@ -192,7 +186,7 @@ const steps = [
           <g class="sc" data-in="1" data-dim="2 3">
             <line class="amber" x1={g.x(c.closed_only_median_days)} x2={g.x(c.closed_only_median_days)} y1={g.y(0)} y2={g.y(1)} stroke-width="2" stroke-dasharray="5 4" />
             <text x={g.x(c.closed_only_median_days) + 8} y={g.y(0.93)} class="label-strong">{c.closed_only_median_days} days</text>
-            <text x={g.x(c.closed_only_median_days) + 8} y={g.y(0.87)}>median of closed cases only</text>
+            <text x={g.x(c.closed_only_median_days) + 8} y={g.y(0.87)}>counting closed cases only</text>
           </g>
 
           {/* scenes 2-3: the curve */}
@@ -204,7 +198,7 @@ const steps = [
             <line class="accent" x1={g.x(c.km_median_days)} x2={g.x(c.km_median_days)} y1={g.y(0)} y2={g.y(0.5)} stroke-width="2" />
             <circle cx={g.x(c.km_median_days)} cy={g.y(0.5)} r="5" class="fill-accent" />
             <text x={g.x(c.km_median_days) + 10} y={g.y(0.5) - 34} class="label-strong">{c.km_median_days} days</text>
-            <text x={g.x(c.km_median_days) + 10} y={g.y(0.5) - 16}>{g.small ? "half still open, all cases" : "half still open, counting every case"}</text>
+            <text x={g.x(c.km_median_days) + 10} y={g.y(0.5) - 16}>{g.small ? "counting every case" : "counting every case, half are still open"}</text>
           </g>
           <g class="sc" data-in="3">
             <path d={g.tailArea} class="fill-amber" opacity="0.16" />
@@ -224,15 +218,15 @@ const steps = [
             }
             <line class="accent" x1={g.dx(c.district_p10)} x2={g.dx(c.district_p10)} y1={g.m.t + 22} y2={g.H - g.m.b} stroke-width="1.5" stroke-dasharray="4 4" />
             <line class="amber" x1={g.dx(c.district_p90)} x2={g.dx(c.district_p90)} y1={g.m.t + 22} y2={g.H - g.m.b} stroke-width="1.5" stroke-dasharray="4 4" />
-            <text x={g.dx(c.district_p10) + 6} y={g.m.t + 18} class="label-strong">fast 10%: {Math.round(c.district_p10)}d</text>
-            <text x={g.dx(c.district_p90) + 6} y={g.m.t + 18} class="label-strong">slow 10%: {fmtInt(c.district_p90)}d</text>
-            <text x={g.dx(c.district_p90) + 6} y={g.m.t + 40} class="fill-amber" style="font-size:22px;font-weight:700;fill:var(--amber)">{ratio}×</text>
-            <text x={g.m.l - (g.small ? 40 : 0)} y={16}>{g.small ? `median days to close, ${dm.length} districts` : `median days to close, one dot per district with a median (${dm.length})`}</text>
+            <text x={g.dx(c.district_p10) + 6} y={g.m.t + 18} class="label-strong">fastest 10%: {Math.round(c.district_p10)} days</text>
+            <text x={g.dx(c.district_p90) + 6} y={g.m.t + (g.small ? 38 : 18)} class="label-strong">slowest 10%: {fmtInt(c.district_p90)} days</text>
+            <text x={g.dx(c.district_p90) + 6} y={g.m.t + (g.small ? 64 : 44)} style="font-size:22px;font-weight:700;fill:var(--amber)">{ratio}×</text>
+            <text x={g.m.l - (g.small ? 40 : 0)} y={16}>{g.small ? `typical time to close, ${dm.length} districts` : `typical time to close a case, one dot per district (${dm.length})`}</text>
           </g>
 
           {/* scene 5: stages */}
           <g class="sc grow" data-in="5">
-            <text x={g.m.l - 40} y={16}>where never-closed cases were last listed</text>
+            <text x={g.m.l - 40} y={16}>where cases that never closed were last seen</text>
             {
               stages.map((s) => (
                 <g>
@@ -255,7 +249,7 @@ const steps = [
 
           {/* scene 6: models */}
           <g class="sc grow" data-in="6">
-            <text x={g.m.l - 40} y={16}>ROC-AUC on 2016 filings (0.5 = a coin toss)</text>
+            <text x={g.m.l - 40} y={16}>score on cases filed in 2016 (0.5 = coin toss, 1 = perfect)</text>
             <line x1={g.mx(0.5)} x2={g.mx(0.5)} y1={g.m.t + 18} y2={g.H - g.m.b + 4} style="stroke: var(--line-2)" />
             {
               models.map((d) => (
@@ -280,10 +274,6 @@ const steps = [
           </g>
         </svg>
         ))}
-        <figcaption class="mono mt-2 flex items-center justify-between px-1 text-[0.6875rem] text-faint">
-          <span>where-justice-gets-stuck · data/mart</span>
-          <span class="scene-count" aria-hidden="true"></span>
-        </figcaption>
       </figure>
     </div>
 
@@ -292,28 +282,15 @@ const steps = [
         steps.map((s, i) => (
           <li class="step" data-step={i}>
             <div class="panel step-card p-5 sm:p-6">
-              <p class="mono text-[0.6875rem] tracking-[0.14em] text-faint uppercase">
-                <span class="text-accent">{String(i + 1).padStart(2, "0")}</span> · {s.k}
-              </p>
-              <p class="mt-3 text-[1.0625rem] leading-relaxed text-muted" set:html={s.html} />
+              <h3 class="text-xl font-semibold">{s.k}</h3>
+              <p class="mt-2 text-[1.0625rem] leading-relaxed text-muted" set:html={s.html} />
             </div>
           </li>
         ))
       }
-      <li class="step step-end">
-        <div class="flex flex-wrap gap-3">
-          <a class="btn btn-primary" href="/work/where-justice-gets-stuck/">
-            Read the full run log <Icon name="arrow-right" size={17} />
-          </a>
-          <a class="btn" href="https://where-justice-gets-stuck.streamlit.app/" target="_blank" rel="noopener">
-            Live dashboard <Icon name="arrow-up-right" size={16} />
-          </a>
-        </div>
-        <p class="mono mt-4 text-xs text-faint">Case data ends in 2018: these findings describe that period, not courts today.</p>
-      </li>
     </ol>
   </div>
-</div>
+</section>
 
 <style is:inline set:html={css}></style>
 
@@ -323,7 +300,7 @@ const steps = [
   }
   .chart-col {
     position: sticky;
-    top: 3.75rem;
+    top: 4.25rem;
     z-index: 1;
     padding-block: 0.5rem;
   }
@@ -332,6 +309,9 @@ const steps = [
   }
   .chart-col .chart-lg {
     display: none;
+  }
+  .chart-col .chart-lg text {
+    font-size: 13.5px;
   }
   .chart-col .chart-sm text {
     font-size: 12.5px;
@@ -350,8 +330,8 @@ const steps = [
   }
   /* Phones: the chart stays pinned at the top and the step cards scroll up over it. */
   .step {
-    min-height: 88svh;
-    padding-top: 52svh;
+    min-height: 80svh;
+    padding-top: 50svh;
   }
   .step:first-child {
     padding-top: 8svh;
@@ -361,24 +341,16 @@ const steps = [
     background: color-mix(in oklab, var(--bg-2) 94%, transparent);
     box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.5);
   }
-  .step-end {
-    min-height: 40svh;
-    padding-top: 3rem;
-  }
   .step-card {
-    border-left-width: 3px;
-    transition:
-      border-color 0.4s,
-      background-color 0.4s;
+    transition: border-color 0.4s;
   }
   .step-card strong {
     color: var(--fg);
     font-weight: 600;
   }
-  /* The step in view gets an accent edge; the others keep full-contrast text. */
+  /* The step in view gets an accent outline; the others keep full-contrast text. */
   .step[data-active] .step-card {
-    border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
-    border-left-color: var(--accent);
+    border-color: var(--accent);
   }
   @media (min-width: 1024px) {
     .scrolly {
@@ -400,7 +372,7 @@ const steps = [
       order: 1;
     }
     .step {
-      min-height: 85svh;
+      min-height: 64svh;
       display: flex;
       align-items: center;
       padding-top: 0;
@@ -409,7 +381,7 @@ const steps = [
       box-shadow: none;
     }
     .step:first-child {
-      min-height: 60svh;
+      min-height: 52svh;
       align-items: flex-start;
       padding-top: 2rem;
     }

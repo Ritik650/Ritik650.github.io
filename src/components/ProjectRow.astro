@@ -1,0 +1,50 @@
+---
+import Compare from "./Compare.astro";
+import HundredCases from "./HundredCases.astro";
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+---
+
+<article class="row border-t border-line py-10 sm:py-12">
+  <div class="text">
+    <h3 class="text-[1.75rem] leading-tight font-semibold sm:text-[2rem]" transition:name={`title-${p.slug}`}>
+      <a href={`/work/${p.slug}/`} class="hover:text-accent">{p.title}</a>
+    </h3>
+    <p class="mt-2 text-lg font-medium">{p.question}</p>
+    <p class="mt-3 max-w-[38rem] text-[1.0625rem] leading-relaxed text-muted">{p.answer}</p>
+  </div>
+  <div class="bars">
+    {p.slug === "where-justice-gets-stuck" ? <HundredCases /> : <Compare bars={p.compare} />}
+  </div>
+  <p class="more">
+    <a class="btn" href={`/work/${p.slug}/`}>Read the project<span class="sr-only">: {p.title}</span></a>
+  </p>
+</article>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.75rem;
+  }
+  @media (min-width: 1024px) {
+    .row {
+      grid-template: "text bars" auto "more bars" 1fr / minmax(0, 1.25fr) minmax(0, 1fr);
+      column-gap: 5rem;
+    }
+    .text {
+      grid-area: text;
+    }
+    .bars {
+      grid-area: bars;
+      align-self: center;
+    }
+    .more {
+      grid-area: more;
+    }
+  }
+</style>
