@@ -1,215 +1,234 @@
-// Every figure below is copied from the project's own README or findings files.
+// Every figure below comes from the project's own README or findings files.
+// `question`, `answer`, `summary` and `findings` are for any reader; `steps`, `stack` and `more` are for technical ones.
 
-export type Stage = { id: "ingest" | "transform" | "model" | "serve"; title: string; detail: string };
+export type Bar = { label: string; note?: string; value: number; text: string; tone?: "found" | "problem" };
+// A finding as a few bars. `of` is the full length of a bar: 100 for shares, the largest value otherwise.
+export type Bars = { caption: string; of: number; share: boolean; rows: Bar[] };
 export type Finding = { q: string; a: string };
 export type Link = { label: string; href: string };
 
-export type Run = {
+export type Project = {
   slug: string;
-  run: number;
   repo: string;
   title: string;
   question: string;
-  counter: { value: number; display: string; label: string };
-  headline: string;
-  stages: Stage[];
+  answer: string;
+  compare: Bars;
+  tools: string[];
+  summary: string[];
   findings: Finding[];
-  caveat: string;
+  limits: string;
+  steps: { title: string; detail: string }[];
   stack: string[];
-  live?: string;
   links: Link[];
+  more: Link[];
 };
 
 const gh = (repo: string, path = "") => `https://github.com/Ritik650/${repo}${path ? `/blob/main/${path}` : ""}`;
 
-export const runs: Run[] = [
+export const projects: Project[] = [
   {
     slug: "where-justice-gets-stuck",
-    run: 1,
     repo: "where-justice-gets-stuck",
     title: "Where justice gets stuck",
-    question: "Where and why are India's district courts slow?",
-    counter: { value: 80_935_944, display: "80.9M", label: "court cases, 2010-2018" },
-    headline:
-      "The usual delay figure is misleading. Closed cases alone give a median of 181 days; counting the cases still open gives 450, because the slowest cases are the ones that have not finished.",
-    stages: [
-      { id: "ingest", title: "DDL case archive", detail: "5.1 GB stream to typed Parquet, one file per filing year" },
-      { id: "transform", title: "dbt-duckdb + Dagster", detail: "staging, marts, 48 data-quality rules as dbt tests" },
-      { id: "model", title: "Survival analysis + LightGBM", detail: "Kaplan-Meier, Cox, a delay-risk model with baselines" },
-      { id: "serve", title: "Streamlit + brief", detail: "live dashboard, static copy, two-page brief, Excel scorecard" },
+    question: "How long does a court case in India really take?",
+    answer:
+      "I studied 80.9 million cases. Fewer than half finish within a year, and about one in five is still open after five years. The usual way of measuring delay misses this, because it counts only the cases that finished.",
+    compare: {
+      caption: "Typical time to close a case",
+      of: 450,
+      share: false,
+      rows: [
+        { label: "Counting finished cases only", value: 181, text: "181 days" },
+        { label: "Counting every case", value: 450, text: "450 days", tone: "found" },
+      ],
+    },
+    tools: ["SQL", "Python", "DuckDB", "dbt", "Dagster", "Excel"],
+    summary: [
+      "India's lower courts had 49.9 million cases pending in July 2026. The usual way to measure delay looks only at cases that finished, and leaves out everyone still waiting.",
+      "I counted every case filed from 2010 to 2018, finished or not. Half of them take more than 450 days, and about one in five is still open after five years.",
     ],
-    findings: [
-      {
-        q: "How long does justice take?",
-        a: "Half of all cases take more than 450 days once open cases are counted. Closed cases alone say 181 days, 2.5 times too short. 19% are still open after five years.",
-      },
-      {
-        q: "Where do cases get stuck?",
-        a: "38% of the cases that never closed (80.2 lakh) were last listed at admission, summons, notice or appearance: the steps that get parties to court.",
-      },
-      {
-        q: "Does the district decide the speed?",
-        a: "A slow district (90th percentile) takes 6.5 times as long as a fast one: 1,200 days against 184. Only 55 of 558 districts disposed of as many cases as were filed in 2016-18.",
-      },
-      {
-        q: "When would the backlog clear?",
-        a: "On 2016-18 flows it would not: filings outran disposals in 28 of 31 states. The 2026 backlog equals 4.6 years of disposals nationally, 13.0 in Bihar.",
-      },
-      {
-        q: "Can delay be predicted at filing?",
-        a: "A LightGBM model reaches a test ROC-AUC of 0.793 against 0.679 for the court's own prior-year disposal rate, and 0.789 on courts it never saw.",
-      },
+    findings: [], // told step by step in CourtStory.astro
+    limits: "The case records end in 2018, so this describes that period, not the courts today.",
+    steps: [
+      { title: "Load", detail: "Streamed Development Data Lab's 5.1 GB case archive into typed Parquet, one file per filing year." },
+      { title: "Clean and test", detail: "dbt models on DuckDB, run by Dagster, with 48 data-quality rules as dbt tests." },
+      { title: "Analyse", detail: "Kaplan-Meier and Cox survival analysis. A LightGBM delay model scores a test ROC-AUC of 0.793, against 0.679 for the court's prior-year rate." },
+      { title: "Share", detail: "A Streamlit dashboard, a two-page brief and an Excel scorecard." },
     ],
-    caveat: "Case data ends in 2018, so these findings describe that period, not courts today.",
     stack: ["DuckDB", "dbt", "Dagster", "Parquet", "lifelines", "LightGBM", "MLflow", "Streamlit"],
-    live: "https://where-justice-gets-stuck.streamlit.app/",
     links: [
-      { label: "Live dashboard", href: "https://where-justice-gets-stuck.streamlit.app/" },
-      { label: "Always-on copy", href: "https://ritik650.github.io/where-justice-gets-stuck/" },
-      { label: "dbt lineage docs", href: "https://ritik650.github.io/where-justice-gets-stuck/dbt-docs/" },
+      { label: "Open the dashboard", href: "https://where-justice-gets-stuck.streamlit.app/" },
       { label: "Two-page brief (PDF)", href: gh("where-justice-gets-stuck", "outputs/where_justice_gets_stuck_brief.pdf") },
-      { label: "Repository", href: gh("where-justice-gets-stuck") },
+      { label: "Code on GitHub", href: gh("where-justice-gets-stuck") },
+    ],
+    more: [
+      { label: "dbt lineage docs", href: "https://ritik650.github.io/where-justice-gets-stuck/dbt-docs/" },
+      { label: "Static copy of the dashboard", href: "https://ritik650.github.io/where-justice-gets-stuck/" },
     ],
   },
   {
     slug: "india-heat-record",
-    run: 2,
     repo: "india-heat-record",
     title: "India's heat record",
-    question: "What can NOAA's station record show about India's heat, and what can it not?",
-    counter: { value: 1_074_089_837, display: "1.07B", label: "NOAA station-days" },
-    headline:
-      "Heatwave days did rise, by about a third to a half. But the record carries an undocumented artefact: at 23 stations, repeated daily maximums jump from 14% to 31% of days in a single month, and the stations follow regional lines that weather does not.",
-    stages: [
-      { id: "ingest", title: "NOAA GHCN-Daily", detail: "2.68B measurements pivoted to 1.07B station-days; daily new-day loads" },
-      { id: "transform", title: "ClickHouse", detail: "MergeTree tables, materialised-view rollups, checks after every load" },
-      { id: "model", title: "IMD's heatwave rule + trends", detail: "trend fits with 95% intervals, five tests on the artefact" },
-      { id: "serve", title: "Static site + brief", detail: "live site, two-page brief, a data-incident write-up" },
+    question: "Is India getting hotter, and can the weather records be trusted?",
+    answer:
+      "I checked 1.07 billion daily weather records. Heatwave days rose by about a third to a half since the 1980s. But at 23 stations the daily high suddenly began repeating the day before's, a fault I have not found documented anywhere.",
+    compare: {
+      caption: "Days with exactly the same high as the day before, at the 23 affected stations",
+      of: 100,
+      share: true,
+      rows: [
+        { label: "November 2010", value: 14, text: "14%" },
+        { label: "December 2010", value: 31, text: "31%", tone: "found" },
+      ],
+    },
+    tools: ["SQL", "Python", "ClickHouse", "DuckDB", "GitHub Actions"],
+    summary: [
+      "Every summer brings new claims about India's heat. I loaded 1.07 billion daily records from NOAA, the US weather agency, and tested those claims on India's stations one at a time.",
+      "Heatwave days did go up, by about a third to a half between the 1980s and the 2010s. But the record has a hidden fault: at 23 stations, the daily high began repeating the previous day's value on nearly one day in three.",
     ],
     findings: [
       {
-        q: "Are heatwave days more frequent?",
-        a: "Probably, by about a third to a half from 1982-89 to the 2010s. With every repeat removed +31%, which over-corrects; at the 10 stations repeats never touched +55%. IMD's own count: +45%.",
-      },
-      {
-        q: "Are nights warming faster than days?",
-        a: "No. Days +0.28°C a decade, nights +0.21°C, and nights led at only 11 of 31 stations.",
-      },
-      {
-        q: "Which stations are warming fastest?",
-        a: "Jaipur at +0.49°C a decade, then Veraval, Machilipatnam and Thiruvananthapuram. 28 of 31 stations warmed.",
+        q: "Are heatwaves more common?",
+        a: "Probably. Heatwave days rose by about a third to a half between 1982-89 and the 2010s. India's own weather department counts a 45% rise.",
       },
       {
         q: "What is wrong with the record?",
-        a: "At 23 stations a maximum identical to the day before jumps from 14% of days in November 2010 to 31% a month later, holds for five years, then falls away. 22 of the 23 sit in the area of IMD's Chennai centre. Minimums never move.",
+        a: "At 23 stations, days whose high exactly matches the day before jump from 14% in November 2010 to 31% a month later, and stay there for five years. 22 of the 23 are in the area of the weather department's Chennai centre.",
       },
       {
-        q: "How does India compare?",
-        a: "Rank 33 of 38 countries at +0.24°C a decade, against a median country's +0.40°C, under one rule for all.",
+        q: "Which places are warming fastest?",
+        a: "Jaipur, by about half a degree every ten years, then Veraval, Machilipatnam and Thiruvananthapuram. 28 of the 31 long-record stations got warmer.",
+      },
+      {
+        q: "Are nights warming faster than days?",
+        a: "No. Days warmed by 0.28°C every ten years and nights by 0.21°C.",
+      },
+      {
+        q: "How does India compare with other countries?",
+        a: "It warmed more slowly than most: 33rd of 38 countries, at 0.24°C every ten years. The middle country warmed by 0.40°C.",
       },
     ],
-    caveat: "These results describe the stations named, not all of India; the cause of the artefact is inferred.",
-    stack: ["ClickHouse", "DuckDB", "Python", "Altair", "GitHub Actions", "Playwright"],
-    live: "https://ritik650.github.io/india-heat-record/",
-    links: [
-      { label: "Live site", href: "https://ritik650.github.io/india-heat-record/" },
-      { label: "Two-page brief (PDF)", href: gh("india-heat-record", "outputs/india_heat_record_brief.pdf") },
-      { label: "Data-incident write-up", href: gh("india-heat-record", "docs/data_incident.md") },
-      { label: "Repository", href: gh("india-heat-record") },
+    limits: "These results describe the stations studied, not all of India. The cause of the fault is inferred, not confirmed.",
+    steps: [
+      { title: "Load", detail: "2.68 billion NOAA GHCN-Daily measurements reshaped into 1.07 billion station-days, with new days loaded daily." },
+      { title: "Store and check", detail: "ClickHouse MergeTree tables with materialised-view rollups, and checks after every load." },
+      { title: "Analyse", detail: "The India Meteorological Department's heatwave rule, trend fits with 95% intervals, and five tests on the fault." },
+      { title: "Share", detail: "A live site, a two-page brief and a write-up of the data incident." },
     ],
+    stack: ["ClickHouse", "DuckDB", "Python", "Altair", "GitHub Actions", "Playwright"],
+    links: [
+      { label: "Open the live site", href: "https://ritik650.github.io/india-heat-record/" },
+      { label: "Two-page brief (PDF)", href: gh("india-heat-record", "outputs/india_heat_record_brief.pdf") },
+      { label: "Code on GitHub", href: gh("india-heat-record") },
+    ],
+    more: [{ label: "Data-incident write-up", href: gh("india-heat-record", "docs/data_incident.md") }],
   },
   {
     slug: "supply-chain-decision-dashboard",
-    run: 3,
     repo: "supply-chain-decision-dashboard",
     title: "Supply chain decision dashboard",
-    question: "Where is this retailer losing money and missing deliveries, and what should operations do?",
-    counter: { value: 180_519, display: "180k", label: "order items" },
-    headline:
-      "Late deliveries come from the shipping mode's promise, not geography: First Class is late on 100% of items. Re-promising two modes takes the late rate from 57.3% to 34.1% with no operational change.",
-    stages: [
-      { id: "ingest", title: "DataCo order items", detail: "latin-1 file transcoded, six duplicate column pairs dropped" },
-      { id: "transform", title: "DuckDB star schema", detail: "fact_order_items + five dimensions, 15 data-quality rules" },
-      { id: "model", title: "Significance tests + what-ifs", detail: "elasticity, RFM validation, a discount-cap scenario" },
-      { id: "serve", title: "Dashboards + memo", detail: "web and Power BI dashboards, decision memo, text-to-SQL" },
+    question: "Why do a retailer's deliveries run late?",
+    answer:
+      "I went through 180,519 order items. The cause was the promise, not the place: First Class promises one day and always takes two. Realistic dates on two shipping options would cut late deliveries from 57% to 34%.",
+    compare: {
+      caption: "Share of deliveries that arrive late",
+      of: 100,
+      share: true,
+      rows: [
+        { label: "With the original promises", value: 57.3, text: "57%" },
+        { label: "With realistic promises", value: 34.1, text: "34%", tone: "found" },
+      ],
+    },
+    tools: ["SQL", "Power BI", "DuckDB", "Python"],
+    summary: [
+      "This retailer delivered more than half of its items late. Region turned out to make almost no difference. What mattered was the delivery time each shipping option promises.",
+      "First Class promises one day but always takes two, so every First Class item is late. If First Class promised two days and Second Class four, late deliveries would fall from 57% to 34% without changing how anything is shipped.",
     ],
     findings: [
       {
-        q: "What drives late deliveries?",
-        a: "The shipping mode's promise. First Class is late on 100% of items, Second Class on 79.8%. Re-promising First Class at 2 days and Second Class at 4 takes the late rate from 57.3% to 34.1%.",
+        q: "What makes deliveries late?",
+        a: "The promise. First Class is late on 100% of items and Second Class on 80%, and Second Class ships no faster than Standard.",
       },
       {
-        q: "Do deeper discounts buy volume?",
-        a: "No: 2.18 units per line above 10% and at or below it. A 10% cap is worth $240k to $371k of profit a year.",
+        q: "Do bigger discounts sell more?",
+        a: "No. Order lines with more than 10% off were no larger than the rest. Capping discounts at 10% is worth an estimated $240,000 to $371,000 in profit a year.",
       },
       {
-        q: "Does RFM predict who orders again?",
-        a: "No. Segments reordered at 54-57% over six months (AUC 0.49-0.50), so the memo argues against RFM-targeted win-back.",
+        q: "Can you tell which customers will come back?",
+        a: "Not with the usual customer scoring. Every group came back at about the same rate, 54% to 57% over six months, so the memo advises against targeting offers by score.",
       },
       {
-        q: "Which products make the profit?",
-        a: "The top 20% of products earn 96.1% of profit and 96.1% of revenue; only 2 small products lose money. Product mix is not the lever.",
+        q: "Which products make the money?",
+        a: "The top 20% of products bring in 96% of the profit. Only two small products lose money.",
       },
       {
-        q: "How often is the text-to-SQL assistant right?",
-        a: "9 of 10 on fresh, held-back questions, by strict execution accuracy, with the SQL always shown.",
+        q: "Can people ask the data questions in plain English?",
+        a: "Yes. An AI assistant turns a question into a database query, and got 9 of 10 fresh questions right. It always shows the query it ran.",
       },
     ],
-    caveat: "Findings are associations, not causes. The window is January 2015 to September 2017.",
-    stack: ["DuckDB", "SQL", "scipy", "statsmodels", "Power BI", "LLM eval"],
-    live: "https://ritik650.github.io/supply-chain-decision-dashboard/",
+    limits: "These are patterns, not proof of cause. The data is a public retail dataset covering January 2015 to September 2017.",
+    steps: [
+      { title: "Clean", detail: "Converted the latin-1 source file and dropped six duplicate column pairs." },
+      { title: "Organise", detail: "A DuckDB star schema: one table of order items, five dimensions and 15 data-quality rules." },
+      { title: "Analyse", detail: "Significance tests, discount elasticity, a check of RFM customer scores and a discount-cap scenario." },
+      { title: "Share", detail: "Web and Power BI dashboards, a one-page decision memo and a text-to-SQL assistant." },
+    ],
+    stack: ["DuckDB", "SQL", "scipy", "statsmodels", "Power BI", "LLM evaluation"],
     links: [
-      { label: "Live dashboard", href: "https://ritik650.github.io/supply-chain-decision-dashboard/" },
+      { label: "Open the dashboard", href: "https://ritik650.github.io/supply-chain-decision-dashboard/" },
       { label: "Decision memo (PDF)", href: gh("supply-chain-decision-dashboard", "memo/decision_memo.pdf") },
+      { label: "Code on GitHub", href: gh("supply-chain-decision-dashboard") },
+    ],
+    more: [
       { label: "Business questions in SQL", href: "https://github.com/Ritik650/supply-chain-decision-dashboard/tree/main/sql/questions" },
       { label: "KPI dictionary", href: gh("supply-chain-decision-dashboard", "docs/kpi_definitions.md") },
-      { label: "Repository", href: gh("supply-chain-decision-dashboard") },
     ],
   },
 ];
 
-export type MoreRun = { repo: string; title: string; about: string; tags: string[]; live?: string };
+export type SmallProject = { repo: string; title: string; about: string; tools: string[]; live?: string };
 
-// Descriptions are the repositories' own GitHub descriptions, lightly shortened.
-export const moreRuns: MoreRun[] = [
+export const moreProjects: SmallProject[] = [
   {
     repo: "Data-Analyst-Agent",
     title: "Data analyst agent",
-    about: "Dataset and question in, analytical report out. A critic agent checks every number in the report against the output of sandboxed code.",
-    tags: ["FastAPI", "Celery", "Redis", "LLM agents"],
+    about: "Upload a spreadsheet, ask a question and get a written report. A checker compares every number in the report with the code that produced it.",
+    tools: ["Python", "FastAPI", "Celery", "Redis", "LLM agents"],
     live: "https://data-analyst-agent-khaki-three.vercel.app",
   },
   {
-    repo: "grounded-voice",
-    title: "Grounded voice",
-    about: "Talk to it and it answers out loud from a document knowledge base: streaming ASR, hybrid retrieval, a grounded answer and streaming TTS over one WebSocket, with barge-in.",
-    tags: ["faster-whisper", "Qdrant", "WebSocket", "Piper TTS"],
+    repo: "RAG-Microservice",
+    title: "Document question answering",
+    about: "Upload PDFs, Word files or CSVs and ask about them. Each answer points to the passages it came from.",
+    tools: ["Python", "FastAPI", "Qdrant", "RAG"],
+    live: "https://rag-microservice-29fz.onrender.com",
   },
   {
-    repo: "RAG-Microservice",
-    title: "RAG microservice",
-    about: "A corpus-agnostic document Q&A service: upload PDFs, Word, HTML or CSV in its chat UI, then get answers with inline citations and token streaming.",
-    tags: ["FastAPI", "Qdrant", "embeddings", "eval"],
-    live: "https://rag-microservice-29fz.onrender.com",
+    repo: "grounded-voice",
+    title: "Voice assistant",
+    about: "Technicians ask about a machine fault out loud, in English, Hindi or Tamil, and hear the answer from the service manual.",
+    tools: ["Python", "faster-whisper", "Qdrant", "Piper TTS"],
   },
   {
     repo: "Lens-Assist",
     title: "LensAssist",
-    about: "Snap a receipt or invoice and get a categorised, arithmetic-checked ledger entry, ready to export to QuickBooks.",
-    tags: ["React Native", "FastAPI", "Claude Vision"],
+    about: "Take a photo of a receipt or invoice and get a checked, categorised expense entry, ready to export to QuickBooks.",
+    tools: ["React Native", "FastAPI", "Claude Vision"],
   },
   {
     repo: "Image-Captioning-using-Deep-Learning",
-    title: "Radiology image captioning",
-    about: "Captions radiology images from the ROCO dataset, evaluated with BLEU, METEOR, ROUGE-L and CIDEr. Work in progress, with a live demo.",
-    tags: ["PyTorch", "Transformers", "Streamlit"],
+    title: "Medical image captioning",
+    about: "Writes captions for radiology images such as X-rays and CT scans. Still being improved.",
+    tools: ["PyTorch", "Transformers", "Streamlit"],
     live: "https://roco-captioner.streamlit.app/",
   },
   {
     repo: "creative-agency-platform",
     title: "Creative agency platform",
-    about: "Project management for creative agencies: projects, budgets with dual approval, timesheets, versioned briefs and an AI brief assistant.",
-    tags: ["Next.js", "FastAPI", "Docker"],
+    about: "Project management for marketing agencies: projects, budgets, timesheets and client briefs, with an AI assistant that drafts the brief.",
+    tools: ["Next.js", "FastAPI", "PostgreSQL", "Docker"],
     live: "https://creative-agency-platform-ebon.vercel.app",
   },
 ];

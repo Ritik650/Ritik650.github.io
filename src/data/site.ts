@@ -1,24 +1,21 @@
-// Site-wide settings. Empty strings are placeholders: the page hides or disables what they feed.
+// Site-wide settings.
 
 export const site = {
   name: "Ritik Yadav",
-  role: "Data analyst and engineer",
-  title: "Ritik Yadav · data pipelines, analysis and the queries behind them",
+  role: "Data analyst and data engineer",
+  title: "Ritik Yadav, data analyst and data engineer",
   description:
-    "Portfolio of Ritik Yadav: 80.9M court cases in DuckDB and dbt, 1.07B NOAA weather rows in ClickHouse, a 180k-order retail star schema, and a live SQL playground on the real outputs.",
+    "Ritik Yadav turns large, messy datasets into clear answers: how long Indian court cases really take, whether India's weather records can be trusted, and why a retailer's deliveries run late.",
+  // The same address as on the résumé.
+  email: "ry9812262@gmail.com",
   github: "https://github.com/Ritik650",
-  // Each one appears on the page only once it is filled in.
   linkedin: "https://www.linkedin.com/in/ritikyadav-",
-  // A PDF in public/. Empty shows "Résumé coming soon".
+  // A PDF in public/. To update the résumé, replace that file.
   resumeUrl: "/Ritik_Yadav_CV.pdf",
-  // A form backend that accepts a JSON POST, such as a Formspree or Getform endpoint.
-  // Empty keeps the form visible but tells the visitor it is not connected yet.
-  contactEndpoint: "",
 };
 
-export const stages = [
-  { id: "ingest", n: "01", label: "Ingest", note: "about" },
-  { id: "transform", n: "02", label: "Transform", note: "skills" },
-  { id: "model", n: "03", label: "Model", note: "projects" },
-  { id: "serve", n: "04", label: "Serve", note: "playground & contact" },
-] as const;
+export const nav = [
+  { label: "Projects", href: "/work/" },
+  { label: "Skills", href: "/skills/" },
+  { label: "Contact", href: "/#contact" },
+];

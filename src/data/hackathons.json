@@ -1,11 +1,11 @@
 {
-  "_readme": "Edit this file to fill in the hackathon graph. 'event' and 'project' come from each repo's README; 'date' is the day the repo was created, so correct it to the event date if they differ. 'result' is left empty on purpose: write it in (for example \"Winner\" or \"Finalist\") and it shows on the commit. Add events that have no repo the same way, with repo set to \"\".",
+  "_readme": "The hackathon list on /work/. 'date' is the day the repo was created, so correct it to the event date if they differ. 'result' is left empty on purpose: write it in (for example \"Winner\" or \"Finalist\") and it shows beside the event. Add events that have no repo the same way, with repo set to \"\".",
   "entries": [
     {
       "date": "2026-04-28",
       "event": "Anthropic hackathon",
       "project": "SYNAPSE",
-      "about": "Personal health intelligence: wearable data turned into clinical narratives and patterns.",
+      "about": "Turns data from wearables into plain health summaries and patterns.",
       "repo": "SYNAPSE",
       "result": ""
     },
@@ -13,7 +13,7 @@
       "date": "2026-05-20",
       "event": "Syngenta AgriTech Hackathon 2026",
       "project": "Disha",
-      "about": "A field-force co-pilot that plans rep visits by causal uplift inside the crop-protection window.",
+      "about": "Tells field reps at a crop-protection company which visits will help most while there is still time to protect the crop.",
       "repo": "Disha-InnovAIT",
       "result": ""
     },
@@ -21,7 +21,7 @@
       "date": "2026-08-24",
       "event": "Razorpay AI Buildathon 2026, Track 03",
       "project": "Antar",
-      "about": "A causal revenue-recovery controller for recurring payments: uplift estimation plus an LP over RBI/TRAI constraints.",
+      "about": "Decides whether to contact a customer about a failed recurring payment, within RBI and TRAI rules. Tested on simulated data only.",
       "repo": "Antar",
       "result": ""
     },
@@ -29,7 +29,7 @@
       "date": "2026-08-26",
       "event": "PlayHack ML Track, IIT Guwahati",
       "project": "LoadCast",
-      "about": "Athlete injury forecasting from 30 days of wearable data: whether, when and for how long.",
+      "about": "Forecasts athlete injuries from 30 days of wearable data: whether, when and for how long.",
       "repo": "LoadCast",
       "result": ""
     },
@@ -37,7 +37,7 @@
       "date": "2026-09-04",
       "event": "DataForge 2026, Pathway track",
       "project": "DataForge-Pathway",
-      "about": "An interactive explainer of synaptic memory in the Dragon Hatchling (BDH) model, running in the browser.",
+      "about": "An interactive page that shows how the Dragon Hatchling AI model holds a fact in memory.",
       "repo": "DataForge-Pathway",
       "result": ""
     }
